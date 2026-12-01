@@ -3,11 +3,12 @@ import Link from "next/link";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/lib/cart-store";
+import { createClient } from "@/lib/supabase-browser";
+import CartDrawer from "./CartDrawer";
 
 const links = [
   { href: "/boutique", label: "Boutique" },
   { href: "/collections", label: "Collections" },
-  { href: "/a-venir", label: "À venir" },
   { href: "/a-propos", label: "À propos" },
   { href: "/contact", label: "Contact" },
 ];
@@ -15,13 +16,25 @@ const links = [
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [user, setUser] = useState<any>(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  
   const count = useCart((s) => s.items.reduce((t, i) => t + i.qty, 0));
+  const supabase = createClient();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll);
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setUser(data.user));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+      setUser(session?.user || null);
+    });
+    return () => listener.subscription.unsubscribe();
+  }, [supabase]);
 
   return (
     <>
@@ -33,9 +46,11 @@ export default function Navbar() {
             <span className="block w-6 h-px bg-choco mb-1.5" />
             <span className="block w-6 h-px bg-choco" />
           </button>
+          
           <Link href="/" className="font-display text-xl md:text-2xl tracking-[0.25em] text-choco">
             DAKAR DREAMERS
           </Link>
+          
           <nav className="hidden md:flex gap-10">
             {links.map((l) => (
               <Link key={l.href} href={l.href} className="link-underline text-[11px] uppercase tracking-widest2 text-choco">
@@ -43,9 +58,15 @@ export default function Navbar() {
               </Link>
             ))}
           </nav>
-          <Link href="/panier" className="text-[11px] uppercase tracking-widest2 text-choco">
-            Panier ({count})
-          </Link>
+          
+          <div className="flex items-center gap-6">
+            <Link href={user ? "/compte" : "/connexion"} className="hidden md:block text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
+              {user ? "Mon Compte" : "Connexion"}
+            </Link>
+            <button onClick={() => setIsCartOpen(true)} className="text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
+              Panier ({count})
+            </button>
+          </div>
         </div>
       </header>
 
@@ -63,10 +84,15 @@ export default function Navbar() {
                   {l.label}
                 </Link>
               ))}
+              <Link href={user ? "/compte" : "/connexion"} onClick={() => setOpen(false)} className="font-display text-4xl text-olive">
+                {user ? "Mon Compte" : "Connexion"}
+              </Link>
             </nav>
           </motion.div>
         )}
       </AnimatePresence>
+
+      <CartDrawer isOpen={isCartOpen} onClose={() => setIsCartOpen(false)} />
     </>
   );
 }

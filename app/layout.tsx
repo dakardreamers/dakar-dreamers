@@ -3,6 +3,7 @@ import { Cormorant_Garamond, Inter } from "next/font/google";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
+import PageTransition from "@/components/PageTransition";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -12,7 +13,6 @@ const display = Cormorant_Garamond({
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata = {
-  // ⚠️ Remplace cette URL par ton futur domaine (ex: https://dakardreamers.com) quand tu l'auras acheté
   metadataBase: new URL('https://dakar-dreamers.vercel.app'),
   title: {
     default: 'Dakar Dreamers — Rêver plus grand',
@@ -26,7 +26,7 @@ export const metadata = {
     siteName: 'Dakar Dreamers',
     images: [
       {
-        url: '/images/og-image.jpg', // Assure-toi d'avoir mis une image à ce nom dans public/images/
+        url: '/images/og-image.jpg',
         width: 1200,
         height: 630,
       },
@@ -35,7 +35,7 @@ export const metadata = {
     type: 'website',
   },
   icons: {
-    icon: '/favicon.ico', // Assure-toi d'avoir mis le favicon dans le dossier app/
+    icon: '/favicon.ico',
   },
 };
 
@@ -44,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="fr" className={`${display.variable} ${sans.variable}`} data-scroll-behavior="smooth">
       <body>
         <Navbar />
-        {children}
+        <PageTransition>{children}</PageTransition>
         <Footer />
         <CookieBanner />
       </body>
