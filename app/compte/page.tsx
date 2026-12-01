@@ -64,6 +64,7 @@ export default function Compte() {
             <p className="font-display text-lg mb-2">Informations</p>
             <p className="text-xs text-choco/70 mb-1">{user?.email}</p>
             <p className="text-xs text-choco/50">Membre depuis le {new Date(user?.created_at).toLocaleDateString('fr-FR')}</p>
+            <Link href="/compte/profil" className="text-xs underline mt-4 block text-choco">Modifier mon profil</Link>
           </div>
           
           <nav className="flex flex-col">
