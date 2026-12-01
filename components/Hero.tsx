@@ -1,20 +1,38 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
 import Link from "next/link";
+import { useRef } from "react";
 
 export default function Hero() {
+  const ref = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ["start start", "end start"],
+  });
+
+  // Effet de parallaxe : l'image descend un peu quand on scrolle
+  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
+  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0.3]);
+
   return (
-    <section className="relative h-screen w-full overflow-hidden">
-      {/* Image de fond avec effet de scale */}
+    <section ref={ref} className="relative h-screen w-full overflow-hidden">
+      {/* Image de fond avec parallaxe */}
       <motion.div
+        style={{ y, opacity }}
+        className="absolute inset-0 bg-cover bg-center"
         initial={{ scale: 1.1 }}
         animate={{ scale: 1 }}
         transition={{ duration: 2, ease: [0.2, 0.7, 0.2, 1] }}
-        className="absolute inset-0 bg-cover bg-center"
-        style={{ backgroundImage: "url('/images/hero.jpg')" }} // ← Remplace par ton image
-      />
-      
-      {/* Overlay sombre pour faire ressortir le texte */}
+        // ⚠️ Remplace par ton image
+        // style={{ backgroundImage: "url('/images/hero.jpg')" }} 
+      >
+        <div 
+          className="w-full h-full bg-cover bg-center" 
+          style={{ backgroundImage: "url('/images/hero.jpg')" }} 
+        />
+      </motion.div>
+
+      {/* Overlay */}
       <div className="absolute inset-0 bg-gradient-to-b from-ink/20 via-transparent to-ink/60" />
 
       {/* Contenu */}
@@ -45,16 +63,10 @@ export default function Hero() {
           transition={{ delay: 1.4, duration: 0.8 }}
           className="mt-12 flex gap-4 flex-wrap"
         >
-          <Link
-            href="/boutique"
-            className="btn-primary !bg-ivory !text-choco hover:!bg-olive hover:!text-ivory"
-          >
+          <Link href="/boutique" className="btn-primary !bg-ivory !text-choco hover:!bg-olive hover:!text-ivory">
             Shop The Collection →
           </Link>
-          <Link
-            href="/a-propos"
-            className="btn-ghost !border-ivory/50 !text-ivory hover:!bg-ivory hover:!text-choco"
-          >
+          <Link href="/a-propos" className="btn-ghost !border-ivory/50 !text-ivory hover:!bg-ivory hover:!text-choco">
             Notre histoire
           </Link>
         </motion.div>
