@@ -13,6 +13,10 @@ export default function Profil() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   
+  const [addresses, setAddresses] = useState<any[]>([]);
+  const [showAddressForm, setShowAddressForm] = useState(false);
+  const [newAddress, setNewAddress] = useState({ name: "", phone: "", address: "", city: "Dakar" });
+  
   const router = useRouter();
   const supabase = createClient();
 
@@ -24,6 +28,10 @@ export default function Profil() {
         return;
       }
       setUser(user);
+
+      const { data: addrs } = await supabase.from("addresses").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      setAddresses(addrs || []);
+
       setLoading(false);
     }
     load();
@@ -55,6 +63,28 @@ export default function Profil() {
     setUpdating(false);
   }
 
+  async function handleAddAddress(e: React.FormEvent) {
+    e.preventDefault();
+    const { error } = await supabase.from("addresses").insert({
+      ...newAddress,
+      user_id: user.id,
+      is_default: addresses.length === 0 // La première adresse devient par défaut
+    });
+
+    if (!error) {
+      const { data: addrs } = await supabase.from("addresses").select("*").eq("user_id", user.id).order("created_at", { ascending: false });
+      setAddresses(addrs || []);
+      setShowAddressForm(false);
+      setNewAddress({ name: "", phone: "", address: "", city: "Dakar" });
+    }
+  }
+
+  async function deleteAddress(id: string) {
+    if (!confirm("Supprimer cette adresse ?")) return;
+    await supabase.from("addresses").delete().eq("id", id);
+    setAddresses(addresses.filter(a => a.id !== id));
+  }
+
   if (loading) return <div className="pt-32 text-center text-choco">Chargement...</div>;
 
   return (
@@ -73,6 +103,43 @@ export default function Profil() {
             <p><strong className="text-choco">Email :</strong> {user?.email}</p>
             <p><strong className="text-choco">Membre depuis :</strong> {new Date(user?.created_at).toLocaleDateString('fr-FR')}</p>
           </div>
+        </div>
+
+        {/* Adresses de livraison */}
+        <div className="bg-ivory p-6 border border-choco/10">
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="font-display text-xl">Adresses de livraison</h2>
+            <button onClick={() => setShowAddressForm(!showAddressForm)} className="text-xs uppercase tracking-widest2 text-olive underline">
+              {showAddressForm ? "Annuler" : "+ Ajouter"}
+            </button>
+          </div>
+
+          {showAddressForm && (
+            <form onSubmit={handleAddAddress} className="space-y-3 mb-6 p-4 bg-cream/50 border border-choco/10">
+              <input required placeholder="Nom complet" value={newAddress.name} onChange={(e) => setNewAddress({ ...newAddress, name: e.target.value })} className="w-full border border-choco/30 p-2 text-sm" />
+              <input required placeholder="Téléphone" value={newAddress.phone} onChange={(e) => setNewAddress({ ...newAddress, phone: e.target.value })} className="w-full border border-choco/30 p-2 text-sm" />
+              <input required placeholder="Adresse complète" value={newAddress.address} onChange={(e) => setNewAddress({ ...newAddress, address: e.target.value })} className="w-full border border-choco/30 p-2 text-sm" />
+              <input required placeholder="Ville" value={newAddress.city} onChange={(e) => setNewAddress({ ...newAddress, city: e.target.value })} className="w-full border border-choco/30 p-2 text-sm" />
+              <button className="btn-primary w-full justify-center py-2 text-xs">Enregistrer l'adresse</button>
+            </form>
+          )}
+
+          {addresses.length === 0 ? (
+            <p className="text-sm text-choco/60">Aucune adresse enregistrée.</p>
+          ) : (
+            <div className="space-y-4">
+              {addresses.map((addr) => (
+                <div key={addr.id} className="flex justify-between items-start p-4 border border-choco/10">
+                  <div className="text-sm text-choco/80">
+                    <p className="font-medium text-choco">{addr.name} {addr.is_default && <span className="text-[10px] bg-olive/10 text-olive px-2 py-0.5 ml-2 uppercase">Par défaut</span>}</p>
+                    <p>{addr.phone}</p>
+                    <p>{addr.address}, {addr.city}</p>
+                  </div>
+                  <button onClick={() => deleteAddress(addr.id)} className="text-xs text-red-600 hover:underline">Supprimer</button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Mot de passe */}
@@ -98,13 +165,6 @@ export default function Profil() {
               {updating ? "Mise à jour..." : "Mettre à jour"}
             </button>
           </form>
-        </div>
-
-        {/* Adresses de livraison */}
-        <div className="bg-ivory p-6 border border-choco/10">
-          <h2 className="font-display text-xl mb-4">Adresses de livraison</h2>
-          <p className="text-sm text-choco/60 mb-4">Tes adresses enregistrées apparaîtront ici lors de tes prochaines commandes.</p>
-          <button className="btn-ghost text-xs">+ Ajouter une adresse</button>
         </div>
       </div>
     </main>
