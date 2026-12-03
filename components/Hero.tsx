@@ -26,10 +26,10 @@ export default function Hero() {
       </motion.div>
 
       {/* Overlay sombre pour le contraste */}
-      <div className="absolute inset-0 bg-choco/50" />
+      <div className="absolute inset-0 bg-choco/60" />
 
-      {/* Contenu */}
-      <div className="relative z-10 h-full flex flex-col justify-center items-center text-center px-6">
+      {/* Contenu (padding-top pour ne pas chevaucher la navbar) */}
+      <div className="relative z-10 h-full flex flex-col justify-center items-center text-center px-6 pt-20">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
