@@ -37,25 +37,21 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
-  // Couleurs dynamiques selon le scroll
-  const textColor = scrolled ? "text-choco" : "text-ivory";
-  const hoverColor = scrolled ? "hover:text-choco/60" : "hover:text-ivory/60";
-  const bgColor = scrolled ? "bg-ivory/95 backdrop-blur-md shadow-sm" : "bg-transparent";
-  const borderColor = scrolled ? "border-choco/20" : "border-ivory/30";
-  const inputTextColor = scrolled ? "text-choco placeholder:text-choco/40" : "text-ivory placeholder:text-ivory/50";
+  const textColor = scrolled ? "text-choco" : "text-cream";
+  const hoverColor = scrolled ? "hover:text-choco/60" : "hover:text-cream/60";
+  const bgColor = scrolled ? "bg-cream/95 backdrop-blur-md shadow-sm" : "bg-transparent";
+  const borderColor = scrolled ? "border-choco/20" : "border-cream/30";
+  const inputTextColor = scrolled ? "text-choco placeholder:text-choco/40" : "text-cream placeholder:text-cream/50";
 
   return (
     <>
-      {/* Barre de navigation principale */}
       <header className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${bgColor}`}>
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           
-          {/* Logo (Gauche) */}
           <Link href="/" className={`font-sans font-bold text-xl tracking-tighter transition-colors ${textColor}`}>
             DAKAR DREAMERS
           </Link>
           
-          {/* Liens (Centre - Cachés sur mobile) */}
           <nav className="hidden md:flex gap-8">
             {links.map((l) => (
               <Link 
@@ -68,10 +64,7 @@ export default function Navbar() {
             ))}
           </nav>
           
-          {/* Icônes (Droite) */}
           <div className="flex items-center gap-6">
-            
-            {/* Barre de recherche */}
             <div className={`hidden lg:flex items-center border rounded-full px-4 py-2 bg-transparent transition-colors ${borderColor}`}>
               <input 
                 type="text" 
@@ -83,9 +76,8 @@ export default function Navbar() {
               </svg>
             </div>
 
-            {/* Compte / Admin */}
             {isAdmin && (
-              <Link href="/admin" className={`text-[11px] uppercase tracking-widest2 font-bold hover:underline transition-colors ${scrolled ? "text-olive" : "text-ivory"}`}>
+              <Link href="/admin" className={`text-[11px] uppercase tracking-widest2 font-bold hover:underline transition-colors ${scrolled ? "text-choco" : "text-cream"}`}>
                 Admin
               </Link>
             )}
@@ -95,19 +87,17 @@ export default function Navbar() {
               </svg>
             </Link>
             
-            {/* Panier */}
             <button onClick={() => setIsCartOpen(true)} className={`relative transition-colors ${textColor} ${hoverColor}`}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
               {count > 0 && (
-                <span className="absolute -top-1 -right-1 bg-choco text-ivory text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                <span className="absolute -top-1 -right-1 bg-choco text-cream text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
                   {count}
                 </span>
               )}
             </button>
 
-            {/* Burger Menu (Mobile) */}
             <button className={`md:hidden transition-colors ${textColor}`} onClick={() => setOpen(true)} aria-label="Menu">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
@@ -117,22 +107,21 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Menu Mobile */}
       <AnimatePresence>
         {open && (
           <motion.div
             initial={{ x: "-100%" }} animate={{ x: 0 }} exit={{ x: "-100%" }}
             transition={{ duration: 0.5, ease: [0.2, 0.7, 0.2, 1] }}
-            className="fixed inset-0 z-[60] bg-choco text-ivory p-8 flex flex-col"
+            className="fixed inset-0 z-[60] bg-choco text-cream p-8 flex flex-col"
           >
             <button onClick={() => setOpen(false)} className="self-end text-2xl">✕</button>
             <nav className="mt-20 flex flex-col gap-8">
               {links.map((l) => (
-                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="font-display text-4xl">
+                <Link key={l.href} href={l.href} onClick={() => setOpen(false)} className="font-display text-4xl text-cream">
                   {l.label}
                 </Link>
               ))}
-              <Link href={user ? "/compte" : "/connexion"} onClick={() => setOpen(false)} className="font-display text-4xl text-olive">
+              <Link href={user ? "/compte" : "/connexion"} onClick={() => setOpen(false)} className="font-display text-4xl text-cream">
                 {user ? "Mon Compte" : "Connexion"}
               </Link>
             </nav>

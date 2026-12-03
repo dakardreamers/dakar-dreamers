@@ -27,14 +27,14 @@ export default function Home() {
     <main>
       <Hero />
 
-      {/* SECTION CAMPAGNE ÉDITORIALE (Remplace les images collections) */}
+      {/* CAMPAGNE (Fond Crème, Texte Marron) */}
       <section className="bg-cream py-32 border-b border-choco/10">
         <div className="max-w-4xl mx-auto px-6 text-center">
           <motion.p
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-[11px] uppercase tracking-widest2 text-choco/50 mb-6"
+            className="text-[11px] uppercase tracking-widest2 text-choco/60 mb-6 font-medium"
           >
             Plus qu'un vêtement
           </motion.p>
@@ -51,8 +51,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* SECTION NOUVEAUTÉS */}
-      <section className="max-w-7xl mx-auto px-6 py-32 overflow-hidden">
+      {/* NOUVEAUTÉS (Fond Crème, Texte Marron) */}
+      <section className="max-w-7xl mx-auto px-6 py-32 overflow-hidden bg-cream">
         <motion.div 
           initial={{ opacity: 0, y: 40 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -61,7 +61,7 @@ export default function Home() {
           className="flex justify-between items-end mb-16 border-b border-choco/20 pb-6"
         >
           <h2 className="font-display text-4xl md:text-6xl text-choco">Nouveautés</h2>
-          <Link href="/boutique" className="text-[11px] uppercase tracking-widest2 text-choco underline hover:text-olive transition">
+          <Link href="/boutique" className="text-[11px] uppercase tracking-widest2 text-choco underline hover:text-choco/60 transition">
             Voir toute la collection
           </Link>
         </motion.div>
@@ -86,14 +86,14 @@ export default function Home() {
         )}
       </section>
 
-      {/* SECTION MANIFESTE */}
-      <section className="bg-choco text-ivory py-40">
+      {/* MANIFESTE (Fond Marron, Texte Crème) */}
+      <section className="bg-choco py-40">
         <div className="max-w-5xl mx-auto px-6 text-center">
           <motion.p 
             initial={{ opacity: 0 }}
             whileInView={{ opacity: 1 }}
             viewport={{ once: true }}
-            className="text-[11px] uppercase tracking-widest2 text-ivory/50 mb-8"
+            className="text-[11px] uppercase tracking-widest2 text-cream/60 mb-8 font-medium"
           >
             Notre Manifeste
           </motion.p>
@@ -102,7 +102,7 @@ export default function Home() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: 0.2, duration: 0.8 }}
-            className="font-display text-4xl md:text-6xl leading-tight"
+            className="font-display text-4xl md:text-6xl leading-tight text-cream"
           >
             Nous ne vendons pas des vêtements.<br />
             Nous habillons une génération<br />
