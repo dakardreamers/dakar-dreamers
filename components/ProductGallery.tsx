@@ -25,9 +25,9 @@ export default function ProductGallery({
 
   return (
     <>
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col md:flex-row gap-4">
         {/* Miniatures */}
-        <div className="flex gap-4 overflow-x-auto">
+        <div className="flex md:flex-col gap-4 overflow-x-auto order-2 md:order-1 md:w-24 flex-shrink-0">
           {activeVariant?.images?.map((src: string, i: number) => (
             <button
               key={i}
@@ -41,34 +41,14 @@ export default function ProductGallery({
           ))}
         </div>
 
-        {/* Grande image (cliquable pour zoomer) */}
+        {/* Grande image */}
         <div 
-          className="flex-1 cursor-zoom-in relative group"
+          className="flex-1 cursor-zoom-in relative group order-1 md:order-2"
           onClick={() => setIsZoomed(true)}
         >
-          <img src={mainImage || activeVariant?.images?.[0]} alt={alt} className="w-full aspect-[3/4] object-cover bg-sand/30" />
+          <img src={mainImage || activeVariant?.images?.[0]} alt={alt} className="w-full aspect-[3/4] object-cover bg-sand/10" />
           <div className="absolute inset-0 bg-ink/0 group-hover:bg-ink/5 transition flex items-center justify-center opacity-0 group-hover:opacity-100">
-            <span className="bg-ivory/90 text-choco text-xs px-3 py-1 uppercase tracking-widest">Agrandir</span>
-          </div>
-        </div>
-
-        {/* Couleurs */}
-        <div className="mt-4">
-          <p className="text-[11px] uppercase tracking-widest2 mb-3">Couleurs</p>
-          <div className="flex gap-2 flex-wrap">
-            {variants.map((v, i) => (
-              <button
-                key={i}
-                onClick={() => onColorChange(v.color)}
-                className={`px-4 h-10 text-xs border transition ${
-                  activeColor === v.color
-                    ? "bg-choco text-ivory border-choco"
-                    : "border-choco/30 text-choco hover:border-choco"
-                }`}
-              >
-                {v.color}
-              </button>
-            ))}
+            <span className="bg-ivory/90 text-choco text-xs px-3 py-1 uppercase tracking-widest font-sans">Agrandir</span>
           </div>
         </div>
       </div>
