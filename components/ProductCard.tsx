@@ -9,12 +9,12 @@ export default function ProductCard({ p }: { p: any }) {
   return (
     <motion.div whileHover="hover" initial="rest" animate="rest" className="group">
       <Link href={`/boutique/${p.slug}`}>
-        <div className="relative aspect-[3/4] overflow-hidden bg-sand/20">
+        <div className="relative aspect-[3/4] overflow-hidden bg-sand/10">
           <motion.img
             src={p.images?.[0] || "/images/placeholder.jpg"}
             alt={p.name}
             variants={{ rest: { scale: 1 }, hover: { scale: 1.03 } }}
-            transition={{ duration: 1, ease: [0.2, 0.7, 0.2, 1] }}
+            transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
             className={`w-full h-full object-cover ${isOutOfStock ? "opacity-50 grayscale" : ""}`}
           />
           {isOutOfStock && (
@@ -25,10 +25,12 @@ export default function ProductCard({ p }: { p: any }) {
             </div>
           )}
         </div>
-        <div className="mt-6 flex flex-col gap-1">
-          <h3 className="font-display text-xl text-choco">{p.name}</h3>
-          <p className="text-[11px] uppercase tracking-widest text-choco/50">{p.category}</p>
-          <p className="text-sm text-choco mt-2">{fcfa(p.price_fcfa)}</p>
+        <div className="mt-4 flex flex-col gap-1">
+          <div className="flex justify-between items-baseline">
+            <h3 className="font-display text-xl text-choco">{p.name}</h3>
+            <p className="text-sm text-choco/70">{fcfa(p.price_fcfa)}</p>
+          </div>
+          <p className="text-[10px] uppercase tracking-widest text-choco/50">{p.category}</p>
         </div>
       </Link>
     </motion.div>
