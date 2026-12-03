@@ -37,21 +37,26 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
+  // Couleurs dynamiques selon le scroll
+  const textColor = scrolled ? "text-choco" : "text-ivory";
+  const hoverColor = scrolled ? "hover:text-choco/60" : "hover:text-ivory/60";
+  const bgColor = scrolled ? "bg-ivory/95 backdrop-blur-md shadow-sm" : "bg-transparent";
+  const borderColor = scrolled ? "border-choco/20" : "border-ivory/30";
+  const inputTextColor = scrolled ? "text-choco placeholder:text-choco/40" : "text-ivory placeholder:text-ivory/50";
+
   return (
     <>
-      {/* Bandeau d'annonce (comme sur la référence) */}
-      <div className="bg-choco text-ivory text-[10px] uppercase tracking-widest2 py-2 text-center">
+      {/* Bandeau d'annonce (fixe, toujours visible) */}
+      <div className="bg-choco text-ivory text-[10px] uppercase tracking-widest2 py-2 text-center relative z-50">
         Livraison offerte à Dakar dès 50 000 FCFA
       </div>
 
       {/* Barre de navigation principale */}
-      <header className={`sticky top-0 inset-x-0 z-50 transition-all duration-300 ${
-        scrolled ? "bg-ivory/95 backdrop-blur-md shadow-sm" : "bg-ivory"
-      }`}>
+      <header className={`fixed top-[33px] inset-x-0 z-40 transition-all duration-500 ${bgColor}`}>
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           
           {/* Logo (Gauche) */}
-          <Link href="/" className="font-sans font-bold text-xl tracking-tighter text-choco">
+          <Link href="/" className={`font-sans font-bold text-xl tracking-tighter transition-colors ${textColor}`}>
             DAKAR DREAMERS
           </Link>
           
@@ -61,7 +66,7 @@ export default function Navbar() {
               <Link 
                 key={l.href} 
                 href={l.href} 
-                className="text-[13px] font-medium text-choco hover:text-choco/60 transition-colors"
+                className={`text-[13px] font-medium transition-colors ${textColor} ${hoverColor}`}
               >
                 {l.label}
               </Link>
@@ -72,31 +77,31 @@ export default function Navbar() {
           <div className="flex items-center gap-6">
             
             {/* Barre de recherche (style Daily Paper) */}
-            <div className="hidden lg:flex items-center border border-choco/20 rounded-full px-4 py-2 bg-transparent">
+            <div className={`hidden lg:flex items-center border rounded-full px-4 py-2 bg-transparent transition-colors ${borderColor}`}>
               <input 
                 type="text" 
                 placeholder="Recherche..." 
-                className="bg-transparent border-none outline-none text-xs w-24 placeholder:text-choco/40 text-choco"
+                className={`bg-transparent border-none outline-none text-xs w-24 transition-colors ${inputTextColor}`}
               />
-              <svg className="w-4 h-4 text-choco/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className={`w-4 h-4 transition-colors ${textColor}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
 
             {/* Compte / Admin */}
             {isAdmin && (
-              <Link href="/admin" className="text-[11px] uppercase tracking-widest2 text-olive font-bold hover:underline">
+              <Link href="/admin" className={`text-[11px] uppercase tracking-widest2 font-bold hover:underline transition-colors ${scrolled ? "text-olive" : "text-ivory"}`}>
                 Admin
               </Link>
             )}
-            <Link href={user ? "/compte" : "/connexion"} className="text-choco hover:text-choco/60 transition-colors">
+            <Link href={user ? "/compte" : "/connexion"} className={`transition-colors ${textColor} ${hoverColor}`}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
               </svg>
             </Link>
             
             {/* Panier */}
-            <button onClick={() => setIsCartOpen(true)} className="relative text-choco hover:text-choco/60 transition-colors">
+            <button onClick={() => setIsCartOpen(true)} className={`relative transition-colors ${textColor} ${hoverColor}`}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
               </svg>
@@ -108,7 +113,7 @@ export default function Navbar() {
             </button>
 
             {/* Burger Menu (Mobile) */}
-            <button className="md:hidden text-choco" onClick={() => setOpen(true)} aria-label="Menu">
+            <button className={`md:hidden transition-colors ${textColor}`} onClick={() => setOpen(true)} aria-label="Menu">
               <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
               </svg>
