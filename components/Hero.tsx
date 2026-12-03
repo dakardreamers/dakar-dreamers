@@ -26,10 +26,10 @@ export default function Hero() {
         />
       </motion.div>
 
-      {/* Overlay très sombre pour faire ressortir le texte ivoire */}
-      <div className="absolute inset-0 bg-ink/50" />
+      {/* Overlay sombre pour faire ressortir le texte */}
+      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
 
-      {/* Contenu (Aligné en bas à gauche, comme la référence) */}
+      {/* Contenu */}
       <div className="relative z-10 h-full flex flex-col justify-end max-w-7xl mx-auto px-6 pb-24">
         <motion.p
           initial={{ opacity: 0, y: 20 }}

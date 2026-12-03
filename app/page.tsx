@@ -27,7 +27,7 @@ export default function Home() {
     <main>
       <Hero />
 
-      {/* SECTION NOUVEAUTÉS */}
+      {/* SECTION NOUVEAUTÉS (Asymétrique) */}
       <section className="max-w-7xl mx-auto px-6 py-32 overflow-hidden">
         <motion.div 
           initial={{ opacity: 0, y: 40 }}
@@ -51,7 +51,7 @@ export default function Home() {
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
-                className={`${index % 2 === 0 ? "md:mt-16" : ""}`}
+                className={`${index % 2 === 0 ? "lg:mt-16" : ""}`}
               >
                 <ProductCard p={p} />
               </motion.div>

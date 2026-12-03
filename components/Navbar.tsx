@@ -37,7 +37,6 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
-  // On change la couleur du texte et du fond selon si on a scrollé
   const textColor = scrolled ? "text-choco" : "text-ivory";
   const bgColor = scrolled ? "bg-ivory/90 backdrop-blur-md py-3 border-b border-choco/10" : "bg-transparent py-6";
 
@@ -64,12 +63,12 @@ export default function Navbar() {
           
           <div className="flex items-center gap-6">
             {isAdmin && (
-              <Link href="/admin" className="text-[11px] uppercase tracking-widest2 text-olive font-bold hover:underline transition-colors">
-                Panel Admin
+              <Link href="/admin" className="text-[11px] uppercase tracking-widest2 text-olive font-bold hover:underline">
+                Admin
               </Link>
             )}
             <Link href={user ? "/compte" : "/connexion"} className={`hidden md:block text-[11px] uppercase tracking-widest2 transition-colors hover:text-olive ${textColor}`}>
-              {user ? "Mon Compte" : "Connexion"}
+              {user ? "Compte" : "Connexion"}
             </Link>
             <button onClick={() => setIsCartOpen(true)} className={`text-[11px] uppercase tracking-widest2 transition-colors hover:text-olive ${textColor}`}>
               Panier ({count})
