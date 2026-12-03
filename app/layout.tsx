@@ -4,6 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CookieBanner from "@/components/CookieBanner";
 import PageTransition from "@/components/PageTransition";
+import { AdminProvider } from "@/lib/admin-context";
 
 const display = Cormorant_Garamond({
   subsets: ["latin"],
@@ -43,10 +44,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="fr" className={`${display.variable} ${sans.variable}`} data-scroll-behavior="smooth">
       <body>
-        <Navbar />
-        <PageTransition>{children}</PageTransition>
-        <Footer />
-        <CookieBanner />
+        <AdminProvider>
+          <Navbar />
+          <PageTransition>{children}</PageTransition>
+          <Footer />
+          <CookieBanner />
+        </AdminProvider>
       </body>
     </html>
   );

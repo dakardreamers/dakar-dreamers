@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/lib/cart-store";
 import { createClient } from "@/lib/supabase-browser";
 import CartDrawer from "./CartDrawer";
+import { useAdmin } from "@/lib/admin-context";
 
 const links = [
   { href: "/boutique", label: "Boutique" },
@@ -21,7 +22,7 @@ export default function Navbar() {
   
   const count = useCart((s) => s.items.reduce((t, i) => t + i.qty, 0));
   const supabase = createClient();
-  const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+  const { isAdmin } = useAdmin();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -76,11 +77,13 @@ export default function Navbar() {
               </svg>
             </div>
 
+            {/* Bouton Admin visible UNIQUEMENT si connecté en tant qu'admin */}
             {isAdmin && (
-              <Link href="/admin" className={`text-[11px] uppercase tracking-widest2 font-bold hover:underline transition-colors ${scrolled ? "text-choco" : "text-cream"}`}>
-                Admin
+              <Link href="/compte" className={`text-[11px] uppercase tracking-widest2 font-bold hover:underline transition-colors ${scrolled ? "text-choco" : "text-cream"}`}>
+                Mode Admin
               </Link>
             )}
+
             <Link href={user ? "/compte" : "/connexion"} className={`transition-colors ${textColor} ${hoverColor}`}>
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
@@ -124,6 +127,11 @@ export default function Navbar() {
               <Link href={user ? "/compte" : "/connexion"} onClick={() => setOpen(false)} className="font-display text-4xl text-cream">
                 {user ? "Mon Compte" : "Connexion"}
               </Link>
+              {isAdmin && (
+                <Link href="/compte" onClick={() => setOpen(false)} className="font-display text-4xl text-cream">
+                  Mode Admin
+                </Link>
+              )}
             </nav>
           </motion.div>
         )}
