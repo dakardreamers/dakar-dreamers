@@ -39,43 +39,85 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Header avec fond crème en permanence */}
-      <header className="fixed top-0 inset-x-0 z-50 bg-ivory py-4 border-b border-choco/10">
-        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
-          <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Menu">
-            <span className="block w-6 h-px bg-choco mb-1.5" />
-            <span className="block w-6 h-px bg-choco" />
-          </button>
+      {/* Bandeau d'annonce (comme sur la référence) */}
+      <div className="bg-choco text-ivory text-[10px] uppercase tracking-widest2 py-2 text-center">
+        Livraison offerte à Dakar dès 50 000 FCFA
+      </div>
+
+      {/* Barre de navigation principale */}
+      <header className={`sticky top-0 inset-x-0 z-50 transition-all duration-300 ${
+        scrolled ? "bg-ivory/95 backdrop-blur-md shadow-sm" : "bg-ivory"
+      }`}>
+        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           
-          <Link href="/" className="font-display text-xl md:text-2xl tracking-[0.25em] text-choco">
+          {/* Logo (Gauche) */}
+          <Link href="/" className="font-sans font-bold text-xl tracking-tighter text-choco">
             DAKAR DREAMERS
           </Link>
           
-          <nav className="hidden md:flex gap-10">
+          {/* Liens (Centre - Cachés sur mobile) */}
+          <nav className="hidden md:flex gap-8">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="link-underline text-[11px] uppercase tracking-widest2 text-choco">
+              <Link 
+                key={l.href} 
+                href={l.href} 
+                className="text-[13px] font-medium text-choco hover:text-choco/60 transition-colors"
+              >
                 {l.label}
               </Link>
             ))}
           </nav>
           
+          {/* Icônes (Droite) */}
           <div className="flex items-center gap-6">
+            
+            {/* Barre de recherche (style Daily Paper) */}
+            <div className="hidden lg:flex items-center border border-choco/20 rounded-full px-4 py-2 bg-transparent">
+              <input 
+                type="text" 
+                placeholder="Recherche..." 
+                className="bg-transparent border-none outline-none text-xs w-24 placeholder:text-choco/40 text-choco"
+              />
+              <svg className="w-4 h-4 text-choco/50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+
+            {/* Compte / Admin */}
             {isAdmin && (
               <Link href="/admin" className="text-[11px] uppercase tracking-widest2 text-olive font-bold hover:underline">
                 Admin
               </Link>
             )}
-            <Link href={user ? "/compte" : "/connexion"} className="hidden md:block text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
-              {user ? "Compte" : "Connexion"}
+            <Link href={user ? "/compte" : "/connexion"} className="text-choco hover:text-choco/60 transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              </svg>
             </Link>
-            <button onClick={() => setIsCartOpen(true)} className="text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
-              Panier ({count})
+            
+            {/* Panier */}
+            <button onClick={() => setIsCartOpen(true)} className="relative text-choco hover:text-choco/60 transition-colors">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+              </svg>
+              {count > 0 && (
+                <span className="absolute -top-1 -right-1 bg-choco text-ivory text-[9px] w-4 h-4 rounded-full flex items-center justify-center font-bold">
+                  {count}
+                </span>
+              )}
+            </button>
+
+            {/* Burger Menu (Mobile) */}
+            <button className="md:hidden text-choco" onClick={() => setOpen(true)} aria-label="Menu">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
             </button>
           </div>
         </div>
       </header>
 
-      {/* Menu Mobile */}
+      {/* Menu Mobile (plein écran) */}
       <AnimatePresence>
         {open && (
           <motion.div
