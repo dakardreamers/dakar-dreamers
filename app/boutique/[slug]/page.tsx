@@ -42,15 +42,15 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     fetchProduct();
   }, [params]);
 
-  if (!product) return <div className="pt-32 text-center text-choco font-sans">Chargement...</div>;
+  if (!product) return <div className="pt-32 text-center text-choco font-sans bg-cream min-h-screen">Chargement...</div>;
 
   const safeVariants = product.variants && product.variants.length > 0 
     ? product.variants 
     : [{ color: "Standard", images: product.images || [] }];
 
   return (
-    <main className="pb-32 bg-cream">
-      <div className="pt-28 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12 font-sans">
+    <main className="pb-32 bg-cream min-h-screen font-sans">
+      <div className="pt-28 max-w-7xl mx-auto px-6 grid md:grid-cols-2 gap-12">
         {/* Galerie */}
         <div>
            <ProductGallery 
@@ -106,7 +106,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       {/* Produits similaires */}
       {similar.length > 0 && (
         <section className="max-w-7xl mx-auto px-6 mt-32 border-t border-choco/10 pt-16">
-          <h2 className="font-display text-3xl mb-12">Vous aimerez aussi</h2>
+          <h2 className="font-display text-3xl mb-12 text-choco">Vous aimerez aussi</h2>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
             {similar.map((p) => (
               <ProductCard key={p.id} p={p} />

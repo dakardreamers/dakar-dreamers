@@ -11,10 +11,10 @@ export default function SizeGuide() {
       </button>
 
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/60 backdrop-blur-sm">
-          <div className="bg-ivory p-8 w-full max-w-lg relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-choco/60 backdrop-blur-sm">
+          <div className="bg-cream p-8 w-full max-w-lg relative border border-choco/20">
             <button onClick={() => setIsOpen(false)} className="absolute top-4 right-4 text-2xl text-choco/50 hover:text-choco">✕</button>
-            <h2 className="font-display text-2xl mb-6">Guide des tailles</h2>
+            <h2 className="font-display text-2xl mb-6 text-choco">Guide des tailles</h2>
             <table className="w-full text-sm text-left border-collapse font-sans">
               <thead>
                 <tr className="border-b border-choco/20 text-choco/60 uppercase tracking-widest text-[10px]">
