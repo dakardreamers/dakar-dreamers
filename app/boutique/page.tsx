@@ -32,19 +32,19 @@ export default async function Boutique({
   const { data: products } = await query;
 
   return (
-    <main className="bg-cream min-h-screen">
+    <main className="bg-cream min-h-screen font-sans">
       {/* En-tête de boutique */}
       <section className="relative h-[50vh] w-full overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center"
           style={{ backgroundImage: "url('/images/collection-1.jpg')" }} 
         />
-        <div className="absolute inset-0 bg-ink/60" /> {/* Overlay plus sombre pour le contraste */}
+        <div className="absolute inset-0 bg-choco/60" />
         <div className="relative z-10 h-full flex flex-col justify-end max-w-7xl mx-auto px-6 pb-12">
-          <h1 className="font-display text-ivory text-6xl md:text-8xl uppercase">
+          <h1 className="font-display text-cream text-6xl md:text-8xl uppercase">
             Shop
           </h1>
-          <p className="text-ivory/90 text-sm mt-4 max-w-md font-sans">
+          <p className="text-cream/90 text-sm mt-4 max-w-md">
             Découvre la nouvelle collection. Des pièces conçues pour durer, pensées pour ceux qui osent.
           </p>
         </div>
@@ -101,7 +101,7 @@ export default async function Boutique({
           </div>
         ) : (
           <div className="text-center py-20">
-            <p className="text-choco text-lg mb-4 font-sans">Aucun produit trouvé.</p>
+            <p className="text-choco text-lg mb-4">Aucun produit trouvé.</p>
             <Link href="/boutique" className="btn-ghost">Réinitialiser les filtres</Link>
           </div>
         )}
