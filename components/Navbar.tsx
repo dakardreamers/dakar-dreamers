@@ -21,9 +21,7 @@ export default function Navbar() {
   
   const count = useCart((s) => s.items.reduce((t, i) => t + i.qty, 0));
   const supabase = createClient();
-
-  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
-  const isAdmin = user?.email === adminEmail;
+  const isAdmin = user?.email === process.env.NEXT_PUBLIC_ADMIN_EMAIL;
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -39,47 +37,48 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
+  // On change la couleur du texte et du fond selon si on a scrollé
+  const textColor = scrolled ? "text-choco" : "text-ivory";
+  const bgColor = scrolled ? "bg-ivory/90 backdrop-blur-md py-3 border-b border-choco/10" : "bg-transparent py-6";
+
   return (
     <>
-      <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${
-        scrolled ? "bg-ivory/90 backdrop-blur-md py-3 border-b border-choco/10" : "bg-transparent py-6"
-      }`}>
+      <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${bgColor}`}>
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Menu">
-            <span className="block w-6 h-px bg-choco mb-1.5" />
-            <span className="block w-6 h-px bg-choco" />
+            <span className={`block w-6 h-px mb-1.5 ${scrolled ? "bg-choco" : "bg-ivory"}`} />
+            <span className={`block w-6 h-px ${scrolled ? "bg-choco" : "bg-ivory"}`} />
           </button>
           
-          <Link href="/" className="font-display text-xl md:text-2xl tracking-[0.25em] text-choco">
+          <Link href="/" className={`font-display text-xl md:text-2xl tracking-[0.25em] transition-colors ${textColor}`}>
             DAKAR DREAMERS
           </Link>
           
           <nav className="hidden md:flex gap-10">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className="link-underline text-[11px] uppercase tracking-widest2 text-choco">
+              <Link key={l.href} href={l.href} className={`link-underline text-[11px] uppercase tracking-widest2 transition-colors ${textColor}`}>
                 {l.label}
               </Link>
             ))}
           </nav>
           
           <div className="flex items-center gap-6">
-            {/* Bouton Admin si connecté en tant qu'admin */}
             {isAdmin && (
-              <Link href="/admin" className="text-[11px] uppercase tracking-widest2 text-olive font-bold hover:underline">
+              <Link href="/admin" className="text-[11px] uppercase tracking-widest2 text-olive font-bold hover:underline transition-colors">
                 Panel Admin
               </Link>
             )}
-            
-            <Link href={user ? "/compte" : "/connexion"} className="hidden md:block text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
+            <Link href={user ? "/compte" : "/connexion"} className={`hidden md:block text-[11px] uppercase tracking-widest2 transition-colors hover:text-olive ${textColor}`}>
               {user ? "Mon Compte" : "Connexion"}
             </Link>
-            <button onClick={() => setIsCartOpen(true)} className="text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
+            <button onClick={() => setIsCartOpen(true)} className={`text-[11px] uppercase tracking-widest2 transition-colors hover:text-olive ${textColor}`}>
               Panier ({count})
             </button>
           </div>
         </div>
       </header>
 
+      {/* Menu Mobile */}
       <AnimatePresence>
         {open && (
           <motion.div
@@ -97,11 +96,6 @@ export default function Navbar() {
               <Link href={user ? "/compte" : "/connexion"} onClick={() => setOpen(false)} className="font-display text-4xl text-olive">
                 {user ? "Mon Compte" : "Connexion"}
               </Link>
-              {isAdmin && (
-                <Link href="/admin" onClick={() => setOpen(false)} className="font-display text-4xl text-olive">
-                  Panel Admin
-                </Link>
-              )}
             </nav>
           </motion.div>
         )}
