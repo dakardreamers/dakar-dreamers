@@ -24,7 +24,8 @@ export default function Home() {
   }, []);
 
   return (
-    <main>
+    // pt-20 pour compenser la hauteur de la navbar
+    <main className="pt-20">
       <Hero />
 
       {/* SECTION MANIFESTE (Fond Marron, Texte Crème) */}
