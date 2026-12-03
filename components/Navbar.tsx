@@ -37,25 +37,23 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
-  const textColor = scrolled ? "text-choco" : "text-ivory";
-  const bgColor = scrolled ? "bg-ivory/90 backdrop-blur-md py-3 border-b border-choco/10" : "bg-transparent py-6";
-
   return (
     <>
-      <header className={`fixed top-0 inset-x-0 z-50 transition-all duration-500 ${bgColor}`}>
+      {/* Header avec fond crème en permanence */}
+      <header className="fixed top-0 inset-x-0 z-50 bg-ivory py-4 border-b border-choco/10">
         <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
           <button className="md:hidden" onClick={() => setOpen(true)} aria-label="Menu">
-            <span className={`block w-6 h-px mb-1.5 ${scrolled ? "bg-choco" : "bg-ivory"}`} />
-            <span className={`block w-6 h-px ${scrolled ? "bg-choco" : "bg-ivory"}`} />
+            <span className="block w-6 h-px bg-choco mb-1.5" />
+            <span className="block w-6 h-px bg-choco" />
           </button>
           
-          <Link href="/" className={`font-display text-xl md:text-2xl tracking-[0.25em] transition-colors ${textColor}`}>
+          <Link href="/" className="font-display text-xl md:text-2xl tracking-[0.25em] text-choco">
             DAKAR DREAMERS
           </Link>
           
           <nav className="hidden md:flex gap-10">
             {links.map((l) => (
-              <Link key={l.href} href={l.href} className={`link-underline text-[11px] uppercase tracking-widest2 transition-colors ${textColor}`}>
+              <Link key={l.href} href={l.href} className="link-underline text-[11px] uppercase tracking-widest2 text-choco">
                 {l.label}
               </Link>
             ))}
@@ -67,10 +65,10 @@ export default function Navbar() {
                 Admin
               </Link>
             )}
-            <Link href={user ? "/compte" : "/connexion"} className={`hidden md:block text-[11px] uppercase tracking-widest2 transition-colors hover:text-olive ${textColor}`}>
+            <Link href={user ? "/compte" : "/connexion"} className="hidden md:block text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
               {user ? "Compte" : "Connexion"}
             </Link>
-            <button onClick={() => setIsCartOpen(true)} className={`text-[11px] uppercase tracking-widest2 transition-colors hover:text-olive ${textColor}`}>
+            <button onClick={() => setIsCartOpen(true)} className="text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
               Panier ({count})
             </button>
           </div>

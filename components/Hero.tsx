@@ -11,13 +11,12 @@ export default function Hero() {
   });
 
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0.2]);
 
   return (
-    <section ref={ref} className="relative h-screen w-full overflow-hidden bg-ink">
+    <section ref={ref} className="relative h-screen w-full overflow-hidden bg-cream">
       {/* Image de fond avec parallaxe */}
       <motion.div
-        style={{ y, opacity }}
+        style={{ y }}
         className="absolute inset-0"
       >
         <div 
@@ -26,16 +25,16 @@ export default function Hero() {
         />
       </motion.div>
 
-      {/* Overlay sombre pour faire ressortir le texte */}
-      <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
+      {/* Overlay CRÈME pour faire ressortir le texte marron */}
+      <div className="absolute inset-0 bg-gradient-to-b from-cream/90 via-cream/50 to-cream/90" />
 
       {/* Contenu */}
-      <div className="relative z-10 h-full flex flex-col justify-end max-w-7xl mx-auto px-6 pb-24">
+      <div className="relative z-10 h-full flex flex-col justify-end max-w-7xl mx-auto px-6 pb-32">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.9 }}
-          className="text-ivory/70 text-[11px] uppercase tracking-widest2 mb-6"
+          className="text-choco text-[11px] uppercase tracking-widest2 mb-6"
         >
           Collection Automne — Dakar, Sénégal
         </motion.p>
@@ -44,7 +43,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 40 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 1.2, ease: [0.2, 0.7, 0.2, 1] }}
-          className="font-display text-ivory text-[clamp(4rem,12vw,11rem)] leading-[0.85] tracking-tighter uppercase"
+          className="font-display text-choco text-[clamp(4rem,12vw,11rem)] leading-[0.85] tracking-tighter uppercase"
         >
           Rêver<br />
           Plus<br />
@@ -57,10 +56,10 @@ export default function Hero() {
           transition={{ delay: 1.4, duration: 0.8 }}
           className="mt-12 flex gap-4 flex-wrap"
         >
-          <Link href="/boutique" className="btn-primary !bg-ivory !text-choco hover:!bg-olive hover:!text-ivory">
+          <Link href="/boutique" className="btn-primary">
             Shop The Collection
           </Link>
-          <Link href="/a-propos" className="btn-ghost !border-ivory/40 !text-ivory hover:!bg-ivory hover:!text-choco">
+          <Link href="/a-propos" className="btn-ghost">
             Notre histoire
           </Link>
         </motion.div>
