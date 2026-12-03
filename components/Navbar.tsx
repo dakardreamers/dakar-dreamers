@@ -5,7 +5,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useCart } from "@/lib/cart-store";
 import { createClient } from "@/lib/supabase-browser";
 import CartDrawer from "./CartDrawer";
-import { useAdmin } from "@/lib/admin-context";
 
 const links = [
   { href: "/boutique", label: "Boutique" },
@@ -21,7 +20,6 @@ export default function Navbar() {
   
   const count = useCart((s) => s.items.reduce((t, i) => t + i.qty, 0));
   const supabase = createClient();
-  const { isAdmin } = useAdmin();
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setUser(data.user));
@@ -31,7 +29,10 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
-  // Fond crème permanent, texte marron permanent
+  // VÉRIFICATION STRICTE : L'email doit être défini ET correspondre
+  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+  const isAdmin = !!(adminEmail && user?.email && user.email === adminEmail);
+
   const textColor = "text-choco";
   const bgColor = "bg-cream border-b border-choco/10";
   const borderColor = "border-choco/20";
@@ -69,7 +70,7 @@ export default function Navbar() {
               </svg>
             </div>
 
-            {/* Bouton Admin visible UNIQUEMENT si connecté en tant qu'admin */}
+            {/* Bouton Admin visible UNIQUEMENT si la vérification stricte passe */}
             {isAdmin && (
               <Link href="/admin" className="text-[11px] uppercase tracking-widest2 font-bold text-choco hover:underline">
                 Mode Admin
