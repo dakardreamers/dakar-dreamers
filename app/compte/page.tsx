@@ -67,7 +67,7 @@ export default function Compte() {
             <Link href="/compte/adresses" className="text-sm text-choco/60 hover:text-choco transition">Mes Adresses</Link>
           </nav>
           <div className="pt-6 border-t border-choco/10">
-            <Link href="/boutique" className="text-[11px] uppercase tracking-widest2 text-choco flex items-center gap-2 hover:text-olive transition">
+            <Link href="/boutique" className="text-[11px] uppercase tracking-widest2 text-choco flex items-center gap-2 hover:text-choco/60 transition">
               Continuer mes achats →
             </Link>
           </div>
@@ -90,26 +90,22 @@ export default function Compte() {
             </div>
             
             {orders.length === 0 ? (
-              <div className="bg-ivory p-8 border border-choco/10 text-center">
+              <div className="bg-cream p-8 border border-choco/10 text-center">
                 <p className="text-choco/60 text-sm mb-6">Tu n'as pas encore passé de commande.</p>
                 <Link href="/boutique" className="btn-primary">Découvrir la boutique</Link>
               </div>
             ) : (
               <div className="space-y-4">
                 {orders.slice(0, 3).map((o) => (
-                  <Link key={o.id} href={`/compte/commandes/${o.id}`} className="block bg-ivory p-6 border border-choco/10 hover:border-choco/30 transition">
+                  <Link key={o.id} href={`/compte/commandes/${o.id}`} className="block bg-cream p-6 border border-choco/10 hover:border-choco/30 transition">
                     <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
                       <div>
                         <p className="font-medium text-choco">{o.reference}</p>
                         <p className="text-xs text-choco/50 mt-1">{new Date(o.created_at).toLocaleDateString('fr-FR')}</p>
                       </div>
                       <div className="flex items-center gap-6">
-                        <p className="text-sm font-medium">{fcfa(o.total_fcfa)}</p>
-                        <span className={`text-[10px] uppercase tracking-widest px-3 py-1 ${
-                          o.status === 'pending' ? 'bg-orange-100 text-orange-700' :
-                          o.status === 'delivered' ? 'bg-green-100 text-green-700' :
-                          'bg-choco/10 text-choco'
-                        }`}>
+                        <p className="text-sm font-medium text-choco">{fcfa(o.total_fcfa)}</p>
+                        <span className={`text-[10px] uppercase tracking-widest px-3 py-1 bg-choco/10 text-choco`}>
                           {o.status}
                         </span>
                       </div>
@@ -130,7 +126,7 @@ export default function Compte() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                 {wishlist.slice(0, 4).map((item) => (
                   <Link key={item.id} href={`/boutique/${item.slug}`} className="group block">
-                    <div className="aspect-[3/4] overflow-hidden bg-sand/10 mb-3">
+                    <div className="aspect-[3/4] overflow-hidden bg-cream/50 mb-3 border border-choco/10">
                       <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                     <p className="text-sm font-medium text-choco truncate">{item.name}</p>
