@@ -14,7 +14,6 @@ export default function Hero() {
 
   return (
     <section ref={ref} className="relative h-screen w-full overflow-hidden bg-ink">
-      {/* Image de fond avec parallaxe */}
       <motion.div
         style={{ y }}
         className="absolute inset-0"
@@ -25,16 +24,15 @@ export default function Hero() {
         />
       </motion.div>
 
-      {/* Overlay sombre pour le contraste (on garde l'image visible) */}
-      <div className="absolute inset-0 bg-ink/40" />
+      {/* Overlay sombre pour le contraste */}
+      <div className="absolute inset-0 bg-ink/50" />
 
-      {/* Contenu */}
       <div className="relative z-10 h-full flex flex-col justify-center items-center text-center px-6">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.9 }}
-          className="text-ivory/80 text-[11px] uppercase tracking-widest2 mb-6"
+          className="text-ivory/80 text-[11px] uppercase tracking-widest2 mb-6 font-sans"
         >
           Nouvelle Collection — Dakar
         </motion.p>
@@ -54,7 +52,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 0.8 }}
-          className="text-ivory/70 text-sm mt-6 max-w-md mx-auto"
+          className="text-ivory/70 text-sm mt-6 max-w-md mx-auto font-sans"
         >
           S'habiller comme tel. La nouvelle collection streetwear née à Dakar.
         </motion.p>
