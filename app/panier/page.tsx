@@ -8,18 +8,20 @@ export default function Panier() {
   const t = total();
 
   return (
-    <main className="pt-32 pb-32 max-w-5xl mx-auto px-6">
-      <h1 className="section-title mb-12">Mon panier</h1>
+    <main className="pt-32 pb-32 max-w-6xl mx-auto px-6 bg-cream min-h-screen font-sans">
+      <h1 className="font-display text-5xl md:text-7xl text-choco mb-12">Panier</h1>
+      
       {items.length === 0 ? (
         <div>
           <p className="text-choco/60 mb-6">Ton panier est vide.</p>
           <Link href="/boutique" className="btn-primary">
-            Découvrir la boutique →
+            Découvrir la boutique
           </Link>
         </div>
       ) : (
-        <>
-          <div className="space-y-6 mb-12">
+        <div className="grid md:grid-cols-3 gap-12">
+          {/* Liste des articles (Gauche) */}
+          <div className="md:col-span-2 space-y-8">
             {items.map((i) => (
               <div
                 key={`${i.id}-${i.size}-${i.color}`}
@@ -28,31 +30,28 @@ export default function Panier() {
                 <img
                   src={i.image || "/images/placeholder.jpg"}
                   alt={i.name}
-                  className="w-24 h-32 object-cover bg-sand/30"
+                  className="w-24 h-32 object-cover bg-sand/20"
                 />
                 <div className="flex-1">
-                  <h3 className="text-choco">{i.name}</h3>
-                  <p className="text-xs text-choco/50 mt-1">
-                    {i.size} {i.color && `· ${i.color}`}
-                  </p>
-                  <p className="text-sm mt-2">{fcfa(i.price_fcfa)}</p>
-                  <div className="flex items-center gap-3 mt-3">
-                    <button
-                      onClick={() => setQty(i.id, i.size, i.color, i.qty - 1)}
-                      className="w-8 h-8 border border-choco/30"
-                    >
-                      −
-                    </button>
-                    <span className="text-sm w-8 text-center">{i.qty}</span>
-                    <button
-                      onClick={() => setQty(i.id, i.size, i.color, i.qty + 1)}
-                      className="w-8 h-8 border border-choco/30"
-                    >
-                      +
-                    </button>
+                  <div className="flex justify-between items-start">
+                    <div>
+                      <h3 className="font-display text-xl text-choco">{i.name}</h3>
+                      <p className="text-xs text-choco/50 mt-1 uppercase tracking-widest">
+                        {i.size} {i.color && `· ${i.color}`}
+                      </p>
+                    </div>
+                    <p className="text-sm font-medium text-choco">{fcfa(i.price_fcfa)}</p>
+                  </div>
+                  
+                  <div className="flex items-center gap-3 mt-4">
+                    <div className="flex items-center border border-choco/20">
+                      <button onClick={() => setQty(i.id, i.size, i.color, i.qty - 1)} className="w-8 h-8 text-choco/60 hover:text-choco">−</button>
+                      <span className="text-sm w-8 text-center">{i.qty}</span>
+                      <button onClick={() => setQty(i.id, i.size, i.color, i.qty + 1)} className="w-8 h-8 text-choco/60 hover:text-choco">+</button>
+                    </div>
                     <button
                       onClick={() => remove(i.id, i.size, i.color)}
-                      className="ml-4 text-xs uppercase tracking-widest2 text-choco/50 hover:text-choco"
+                      className="text-[10px] uppercase tracking-widest text-choco/40 hover:text-choco ml-auto"
                     >
                       Retirer
                     </button>
@@ -61,15 +60,32 @@ export default function Panier() {
               </div>
             ))}
           </div>
-          <div className="flex justify-between items-center mb-8">
-            <span className="text-xs uppercase tracking-widest2">Total</span>
-            <span className="text-xl text-choco">{fcfa(t)}</span>
-          </div>
 
-          <Link href="/checkout" className="btn-primary w-full justify-center">
-            Passer commande
-          </Link>
-        </>
+          {/* Récapitulatif (Droite) */}
+          <div className="bg-ivory p-8 border border-choco/10 self-start sticky top-28">
+            <h2 className="font-display text-2xl mb-6">Récapitulatif</h2>
+            <div className="space-y-3 text-sm border-b border-choco/10 pb-6 mb-6">
+              <div className="flex justify-between">
+                <span className="text-choco/60">Sous-total</span>
+                <span>{fcfa(t)}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-choco/60">Livraison</span>
+                <span>Calculée à l'étape suivante</span>
+              </div>
+            </div>
+            <div className="flex justify-between font-medium text-lg mb-8">
+              <span>Total</span>
+              <span>{fcfa(t)}</span>
+            </div>
+            <Link href="/checkout" className="btn-primary w-full justify-center">
+              Passer commande
+            </Link>
+            <Link href="/boutique" className="block text-center text-[10px] uppercase tracking-widest text-choco/50 underline mt-6">
+              Continuer mes achats
+            </Link>
+          </div>
+        </div>
       )}
     </main>
   );
