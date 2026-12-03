@@ -46,13 +46,8 @@ export default function Navbar() {
 
   return (
     <>
-      {/* Bandeau d'annonce (fixe, toujours visible) */}
-      <div className="bg-choco text-ivory text-[10px] uppercase tracking-widest2 py-2 text-center relative z-50">
-        Livraison offerte à Dakar dès 50 000 FCFA
-      </div>
-
       {/* Barre de navigation principale */}
-      <header className={`fixed top-[33px] inset-x-0 z-40 transition-all duration-500 ${bgColor}`}>
+      <header className={`fixed top-0 inset-x-0 z-40 transition-all duration-500 ${bgColor}`}>
         <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
           
           {/* Logo (Gauche) */}
@@ -76,7 +71,7 @@ export default function Navbar() {
           {/* Icônes (Droite) */}
           <div className="flex items-center gap-6">
             
-            {/* Barre de recherche (style Daily Paper) */}
+            {/* Barre de recherche */}
             <div className={`hidden lg:flex items-center border rounded-full px-4 py-2 bg-transparent transition-colors ${borderColor}`}>
               <input 
                 type="text" 
@@ -122,7 +117,7 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Menu Mobile (plein écran) */}
+      {/* Menu Mobile */}
       <AnimatePresence>
         {open && (
           <motion.div
