@@ -14,7 +14,7 @@ export default function SalesChart({ data }: { data: any[] }) {
         <Tooltip 
           cursor={{ fill: 'rgba(59, 42, 30, 0.05)' }}
           contentStyle={{ backgroundColor: '#FBF8F1', border: '1px solid rgba(59, 42, 30, 0.1)', fontSize: '12px' }}
-          formatter={(value: number) => [`${value} FCFA`, 'Ventes']}
+          formatter={(value: any) => [`${value} FCFA`, 'Ventes']}
         />
         <Bar dataKey="total" fill="#3B2A1E" radius={[4, 4, 0, 0]} />
       </BarChart>
