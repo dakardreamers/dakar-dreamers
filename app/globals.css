@@ -6,7 +6,6 @@
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Inter", system-ui, sans-serif;
   
-  /* Tes couleurs exactes */
   --color-cream: #FBF8F1;
   --color-choco: #3B2A1E;
   --color-olive: #6B6B3A;
@@ -24,11 +23,6 @@ body {
 /* On force la police Inter sur tous les textes courants */
 p, span, a, li, input, textarea, button, label, div {
   font-family: var(--font-sans);
-}
-
-/* On force la couleur marron sur les textes courants */
-h1, h2, h3, h4, h5, h6 {
-  color: var(--color-choco);
 }
 
 /* Typographie éditoriale */
@@ -51,13 +45,24 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* --- OVERRIDES DE COULEURS (FORCÉS) --- */
-/* Force le texte en marron 100% opaque */
+/* Force le texte en marron 100% opaque pour la lisibilité */
 .text-choco { color: var(--color-choco) !important; }
-.text-choco\/50 { color: var(--color-choco) !important; opacity: 0.7; } /* On garde une légère transparence pour les sous-titres */
+.text-choco\/50 { color: var(--color-choco) !important; opacity: 0.7; }
 .text-choco\/60 { color: var(--color-choco) !important; opacity: 0.7; }
 .text-choco\/70 { color: var(--color-choco) !important; opacity: 0.8; }
+
+/* Force le texte en ivoire (blanc) pour les fonds sombres */
+.text-ivory { color: var(--color-ivory) !important; }
+.text-ivory\/50 { color: var(--color-ivory) !important; opacity: 0.6; }
+.text-ivory\/60 { color: var(--color-ivory) !important; opacity: 0.7; }
+.text-ivory\/70 { color: var(--color-ivory) !important; opacity: 0.8; }
+.text-ivory\/80 { color: var(--color-ivory) !important; opacity: 0.9; }
 
 /* Force les fonds */
 .bg-cream { background-color: var(--color-cream) !important; }
 .bg-choco { background-color: var(--color-choco) !important; }
 .bg-ivory { background-color: var(--color-ivory) !important; }
+
+/* Annule les couleurs par défaut de Tailwind qui pourraient gêner */
+.text-black, .text-gray-900, .text-gray-800 { color: var(--color-choco) !important; }
+.text-gray-500, .text-gray-400 { color: var(--color-choco) !important; opacity: 0.7; }
