@@ -13,7 +13,8 @@ export default function Hero() {
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
 
   return (
-    <section ref={ref} className="relative h-screen w-full overflow-hidden bg-ink">
+    <section ref={ref} className="relative h-screen w-full overflow-hidden bg-choco">
+      {/* Image de fond avec parallaxe */}
       <motion.div
         style={{ y }}
         className="absolute inset-0"
@@ -25,14 +26,15 @@ export default function Hero() {
       </motion.div>
 
       {/* Overlay sombre pour le contraste */}
-      <div className="absolute inset-0 bg-ink/50" />
+      <div className="absolute inset-0 bg-choco/50" />
 
+      {/* Contenu */}
       <div className="relative z-10 h-full flex flex-col justify-center items-center text-center px-6">
         <motion.p
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.6, duration: 0.9 }}
-          className="text-ivory/80 text-[11px] uppercase tracking-widest2 mb-6 font-sans"
+          className="text-cream/80 text-[11px] uppercase tracking-widest2 mb-6 font-sans"
         >
           Nouvelle Collection — Dakar
         </motion.p>
@@ -41,7 +43,7 @@ export default function Hero() {
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.8, duration: 1.2, ease: [0.2, 0.7, 0.2, 1] }}
-          className="font-display text-ivory text-[clamp(3rem,8vw,8rem)] leading-[0.9] tracking-tighter uppercase max-w-5xl"
+          className="font-display text-cream text-[clamp(3rem,8vw,8rem)] leading-[0.9] tracking-tighter uppercase max-w-5xl"
         >
           Rêver<br />
           Plus<br />
@@ -52,7 +54,7 @@ export default function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.2, duration: 0.8 }}
-          className="text-ivory/70 text-sm mt-6 max-w-md mx-auto font-sans"
+          className="text-cream/70 text-sm mt-6 max-w-md mx-auto font-sans"
         >
           S'habiller comme tel. La nouvelle collection streetwear née à Dakar.
         </motion.p>
@@ -63,10 +65,10 @@ export default function Hero() {
           transition={{ delay: 1.6, duration: 0.8 }}
           className="mt-10 flex gap-4 flex-wrap justify-center"
         >
-          <Link href="/boutique" className="btn-primary !bg-ivory !text-choco hover:!bg-olive hover:!text-ivory">
+          <Link href="/boutique" className="btn-primary !bg-cream !text-choco hover:!bg-choco hover:!text-cream border border-cream">
             Shop The Collection
           </Link>
-          <Link href="/a-propos" className="btn-ghost !border-ivory/50 !text-ivory hover:!bg-ivory hover:!text-choco">
+          <Link href="/a-propos" className="btn-ghost !border-cream !text-cream hover:!bg-cream hover:!text-choco">
             Notre histoire
           </Link>
         </motion.div>
