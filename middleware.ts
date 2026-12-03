@@ -31,23 +31,25 @@ export async function middleware(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // 1. Si on est sur /admin sans être connecté -> redirection vers /login
-  if (request.nextUrl.pathname.startsWith("/admin") && !user) {
+  // 1. Protection de l'espace client (ex: /compte)
+  if (request.nextUrl.pathname.startsWith("/compte") && !user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/login";
+    url.pathname = "/connexion";
     return NextResponse.redirect(url);
   }
 
-  // 2. Si on est sur /login et qu'on est DÉJÀ connecté -> redirection vers /admin
-  if (request.nextUrl.pathname === "/login" && user) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/admin";
-    return NextResponse.redirect(url);
+  // 2. Protection de l'admin (si tu gardes l'URL /admin)
+  if (request.nextUrl.pathname.startsWith("/admin")) {
+    if (!user || user.email !== process.env.NEXT_PUBLIC_ADMIN_EMAIL) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      return NextResponse.redirect(url);
+    }
   }
 
   return supabaseResponse;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/login"],
+  matcher: ["/compte/:path*", "/admin/:path*"],
 };

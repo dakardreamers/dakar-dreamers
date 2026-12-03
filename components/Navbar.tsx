@@ -22,6 +22,9 @@ export default function Navbar() {
   const count = useCart((s) => s.items.reduce((t, i) => t + i.qty, 0));
   const supabase = createClient();
 
+  const adminEmail = process.env.NEXT_PUBLIC_ADMIN_EMAIL;
+  const isAdmin = user?.email === adminEmail;
+
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener("scroll", onScroll);
@@ -60,6 +63,13 @@ export default function Navbar() {
           </nav>
           
           <div className="flex items-center gap-6">
+            {/* Bouton Admin si connecté en tant qu'admin */}
+            {isAdmin && (
+              <Link href="/admin" className="text-[11px] uppercase tracking-widest2 text-olive font-bold hover:underline">
+                Panel Admin
+              </Link>
+            )}
+            
             <Link href={user ? "/compte" : "/connexion"} className="hidden md:block text-[11px] uppercase tracking-widest2 text-choco hover:text-olive transition">
               {user ? "Mon Compte" : "Connexion"}
             </Link>
@@ -87,6 +97,11 @@ export default function Navbar() {
               <Link href={user ? "/compte" : "/connexion"} onClick={() => setOpen(false)} className="font-display text-4xl text-olive">
                 {user ? "Mon Compte" : "Connexion"}
               </Link>
+              {isAdmin && (
+                <Link href="/admin" onClick={() => setOpen(false)} className="font-display text-4xl text-olive">
+                  Panel Admin
+                </Link>
+              )}
             </nav>
           </motion.div>
         )}
