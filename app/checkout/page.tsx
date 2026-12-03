@@ -70,7 +70,7 @@ export default function Checkout() {
   if (items.length === 0) {
     return (
       <main className="pt-32 pb-32 max-w-5xl mx-auto px-6 text-center font-sans min-h-screen bg-cream">
-        <h1 className="font-display text-5xl mb-8">Panier vide</h1>
+        <h1 className="font-display text-5xl mb-8 text-choco">Panier vide</h1>
         <Link href="/boutique" className="btn-primary">Retour à la boutique</Link>
       </main>
     );
@@ -84,25 +84,25 @@ export default function Checkout() {
         {/* Formulaire (Gauche) */}
         <form onSubmit={submit} className="space-y-10">
           <section>
-            <h2 className="text-xs uppercase tracking-widest2 border-b border-choco/20 pb-2 mb-6 font-medium">1. Livraison</h2>
+            <h2 className="text-xs uppercase tracking-widest2 border-b border-choco/20 pb-2 mb-6 font-medium text-choco">1. Livraison</h2>
             <div className="space-y-4">
-              <input required placeholder="Nom complet" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent" />
-              <input required placeholder="Téléphone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent" />
-              <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent" disabled={!!user} />
-              <input required placeholder="Adresse complète" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent" />
-              <input required placeholder="Ville" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent" />
+              <input required placeholder="Nom complet" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent text-choco placeholder:text-choco/40" />
+              <input required placeholder="Téléphone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent text-choco placeholder:text-choco/40" />
+              <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent text-choco placeholder:text-choco/40" disabled={!!user} />
+              <input required placeholder="Adresse complète" value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent text-choco placeholder:text-choco/40" />
+              <input required placeholder="Ville" value={form.city} onChange={(e) => setForm({ ...form, city: e.target.value })} className="w-full border border-choco/20 p-4 text-sm outline-none focus:border-choco bg-transparent text-choco placeholder:text-choco/40" />
             </div>
           </section>
 
           <section>
-            <h2 className="text-xs uppercase tracking-widest2 border-b border-choco/20 pb-2 mb-6 font-medium">2. Paiement</h2>
+            <h2 className="text-xs uppercase tracking-widest2 border-b border-choco/20 pb-2 mb-6 font-medium text-choco">2. Paiement</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {[
                 { v: "wave", l: "Wave" },
                 { v: "orange", l: "Orange Money" },
                 { v: "cod", l: "À la livraison" },
               ].map((opt) => (
-                <label key={opt.v} className={`flex items-center justify-center p-4 border cursor-pointer transition text-sm ${payment === opt.v ? "border-choco bg-choco text-ivory" : "border-choco/20 text-choco hover:border-choco"}`}>
+                <label key={opt.v} className={`flex items-center justify-center p-4 border cursor-pointer transition text-sm ${payment === opt.v ? "border-choco bg-choco text-cream" : "border-choco/20 text-choco hover:border-choco"}`}>
                   <input type="radio" name="payment" checked={payment === opt.v} onChange={() => setPayment(opt.v as any)} className="hidden" />
                   {opt.l}
                 </label>
@@ -110,7 +110,7 @@ export default function Checkout() {
             </div>
           </section>
 
-          {error && <div className="bg-red-50 text-red-600 p-4 text-sm">{error}</div>}
+          {error && <div className="bg-choco/5 text-choco p-4 text-sm border border-choco/20">{error}</div>}
 
           <button disabled={loading} className="btn-primary w-full justify-center py-5">
             {loading ? "Traitement..." : `Payer ${fcfa(grandTotal)}`}
@@ -118,26 +118,26 @@ export default function Checkout() {
         </form>
 
         {/* Récapitulatif (Droite) */}
-        <aside className="bg-ivory p-8 border border-choco/10 self-start sticky top-28">
-          <h2 className="font-display text-2xl mb-6">Récapitulatif</h2>
+        <aside className="bg-cream p-8 border border-choco/10 self-start sticky top-28">
+          <h2 className="font-display text-2xl mb-6 text-choco">Récapitulatif</h2>
           
           <div className="space-y-4 mb-6">
             {items.map((i) => (
               <div key={`${i.id}-${i.size}-${i.color}`} className="flex gap-4">
-                <img src={i.image || "/images/placeholder.jpg"} alt={i.name} className="w-16 h-20 object-cover bg-sand/20" />
+                <img src={i.image || "/images/placeholder.jpg"} alt={i.name} className="w-16 h-20 object-cover bg-cream/50" />
                 <div className="flex-1">
-                  <p className="text-sm font-medium">{i.name}</p>
+                  <p className="text-sm font-medium text-choco">{i.name}</p>
                   <p className="text-xs text-choco/50">{i.size} {i.color && `· ${i.color}`}</p>
                   <p className="text-xs text-choco/50 mt-1">Qté: {i.qty}</p>
                 </div>
-                <p className="text-sm">{fcfa(i.price_fcfa * i.qty)}</p>
+                <p className="text-sm text-choco">{fcfa(i.price_fcfa * i.qty)}</p>
               </div>
             ))}
           </div>
 
-          <div className="border-t border-choco/20 pt-4 space-y-3 text-sm mb-6">
-            <div className="flex justify-between"><span>Sous-total</span><span>{fcfa(subtotal)}</span></div>
-            <div className="flex justify-between"><span>Livraison</span><span>{shipping === 0 ? "Gratuite" : fcfa(shipping)}</span></div>
+          <div className="border-t border-choco/20 pt-4 space-y-3 text-sm mb-6 text-choco">
+            <div className="flex justify-between"><span className="text-choco/60">Sous-total</span><span>{fcfa(subtotal)}</span></div>
+            <div className="flex justify-between"><span className="text-choco/60">Livraison</span><span>{shipping === 0 ? "Gratuite" : fcfa(shipping)}</span></div>
             <div className="flex justify-between font-medium text-lg pt-3 border-t border-choco/20"><span>Total</span><span>{fcfa(grandTotal)}</span></div>
           </div>
         </aside>

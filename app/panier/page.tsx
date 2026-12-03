@@ -30,7 +30,7 @@ export default function Panier() {
                 <img
                   src={i.image || "/images/placeholder.jpg"}
                   alt={i.name}
-                  className="w-24 h-32 object-cover bg-sand/20"
+                  className="w-24 h-32 object-cover bg-cream/50"
                 />
                 <div className="flex-1">
                   <div className="flex justify-between items-start">
@@ -62,8 +62,8 @@ export default function Panier() {
           </div>
 
           {/* Récapitulatif (Droite) */}
-          <div className="bg-ivory p-8 border border-choco/10 self-start sticky top-28">
-            <h2 className="font-display text-2xl mb-6">Récapitulatif</h2>
+          <div className="bg-cream p-8 border border-choco/10 self-start sticky top-28">
+            <h2 className="font-display text-2xl mb-6 text-choco">Récapitulatif</h2>
             <div className="space-y-3 text-sm border-b border-choco/10 pb-6 mb-6">
               <div className="flex justify-between">
                 <span className="text-choco/60">Sous-total</span>
@@ -74,7 +74,7 @@ export default function Panier() {
                 <span>Calculée à l'étape suivante</span>
               </div>
             </div>
-            <div className="flex justify-between font-medium text-lg mb-8">
+            <div className="flex justify-between font-medium text-lg mb-8 text-choco">
               <span>Total</span>
               <span>{fcfa(t)}</span>
             </div>
