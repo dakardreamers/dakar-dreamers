@@ -9,6 +9,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin" className="link-underline">Dashboard</Link>
           <Link href="/admin/produits" className="link-underline">Produits</Link>
           <Link href="/admin/commandes" className="link-underline">Commandes</Link>
+          <Link href="/admin/clients" className="link-underline">Clients</Link>
         </nav>
       </aside>
       <main className="flex-1 p-10">{children}</main>
