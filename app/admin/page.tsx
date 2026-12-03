@@ -35,26 +35,26 @@ export default async function AdminHome() {
 
   return (
     <div className="space-y-10 font-sans">
-      <div className="flex justify-between items-end">
+      <div className="flex justify-between items-end border-b border-choco/20 pb-6">
         <h1 className="font-display text-5xl text-choco">Dashboard</h1>
         <p className="text-sm text-choco/50">Vue d'ensemble de ta boutique</p>
       </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-ivory p-6 border border-choco/10">
+        <div className="bg-cream p-6 border border-choco/10">
           <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Chiffre d'affaires</p>
           <p className="text-2xl font-display text-choco">{fcfa(totalRevenue)}</p>
         </div>
-        <div className="bg-ivory p-6 border border-choco/10">
+        <div className="bg-cream p-6 border border-choco/10">
           <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Commandes en attente</p>
           <p className="text-2xl font-display text-orange-600">{pendingOrders}</p>
         </div>
-        <div className="bg-ivory p-6 border border-choco/10">
+        <div className="bg-cream p-6 border border-choco/10">
           <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Produits en ligne</p>
           <p className="text-2xl font-display text-choco">{totalProducts || 0}</p>
         </div>
-        <div className="bg-ivory p-6 border border-choco/10">
+        <div className="bg-cream p-6 border border-choco/10">
           <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Total commandes</p>
           <p className="text-2xl font-display text-choco">{totalOrders || 0}</p>
         </div>
@@ -62,18 +62,18 @@ export default async function AdminHome() {
 
       <div className="grid md:grid-cols-2 gap-8">
         {/* Graphique */}
-        <div className="bg-ivory p-6 border border-choco/10">
-          <h2 className="font-display text-xl mb-6">Ventes (7 derniers jours)</h2>
+        <div className="bg-cream p-6 border border-choco/10">
+          <h2 className="font-display text-xl mb-6 text-choco">Ventes (7 derniers jours)</h2>
           <div className="h-64">
             <SalesChart data={chartData} />
           </div>
         </div>
 
         {/* Dernières commandes */}
-        <div className="bg-ivory p-6 border border-choco/10">
+        <div className="bg-cream p-6 border border-choco/10">
           <div className="flex justify-between items-center mb-6">
-            <h2 className="font-display text-xl">Dernières commandes</h2>
-            <Link href="/admin/commandes" className="text-[10px] uppercase tracking-widest2 underline">Voir tout</Link>
+            <h2 className="font-display text-xl text-choco">Dernières commandes</h2>
+            <Link href="/admin/commandes" className="text-[10px] uppercase tracking-widest2 underline text-choco/60 hover:text-choco">Voir tout</Link>
           </div>
           <div className="space-y-4">
             {(orders || []).slice(0, 5).map((o) => (
@@ -82,7 +82,7 @@ export default async function AdminHome() {
                   <p className="font-medium text-choco">{o.reference}</p>
                   <p className="text-xs text-choco/50">{o.customer_name}</p>
                 </div>
-                <p className="font-medium">{fcfa(o.total_fcfa)}</p>
+                <p className="font-medium text-choco">{fcfa(o.total_fcfa)}</p>
               </div>
             ))}
             {(!orders || orders.length === 0) && <p className="text-sm text-choco/50">Aucune commande.</p>}
