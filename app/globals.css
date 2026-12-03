@@ -8,17 +8,29 @@
 }
 
 html { scroll-behavior: smooth; }
-body { background: #FBF8F1; color: #1A1512; font-family: var(--font-sans); }
+body { 
+  background: #FBF8F1; 
+  color: #3B2A1E; /* Marron plus foncé pour le contraste */
+  font-family: var(--font-sans); 
+}
 
-/* Typographie éditoriale */
-.font-display { font-family: var(--font-display); font-weight: 400; letter-spacing: -0.02em; }
+/* On force la police Inter pour tous les textes courants */
+p, span, a, li, input, textarea, button, label {
+  font-family: var(--font-sans);
+}
 
-/* Boutons (style Daily Paper) */
+.font-display { 
+  font-family: var(--font-display); 
+  font-weight: 500; /* Un peu plus épais */
+  letter-spacing: -0.02em; 
+}
+
+/* Boutons */
 .btn-primary {
   @apply inline-flex items-center justify-center gap-3 px-10 py-4 bg-choco text-ivory text-[11px] uppercase tracking-[0.2em] transition-all duration-500 hover:bg-olive;
 }
 .btn-ghost {
-  @apply inline-flex items-center justify-center gap-3 px-10 py-4 border border-choco/40 text-choco text-[11px] uppercase tracking-[0.2em] transition-all duration-500 hover:bg-choco hover:text-ivory;
+  @apply inline-flex items-center justify-center gap-3 px-10 py-4 border border-choco text-choco text-[11px] uppercase tracking-[0.2em] transition-all duration-500 hover:bg-choco hover:text-ivory;
 }
 .link-underline {
   @apply relative after:absolute after:left-0 after:-bottom-1 after:h-px after:w-0 after:bg-current
