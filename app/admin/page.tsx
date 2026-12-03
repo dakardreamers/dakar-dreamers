@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminHome() {
-  // Récupérer toutes les données nécessaires
   const [
     { count: totalProducts },
     { count: totalOrders },
@@ -16,14 +15,13 @@ export default async function AdminHome() {
   ] = await Promise.all([
     supabaseAdmin().from("products").select("*", { count: "exact", head: true }),
     supabaseAdmin().from("orders").select("*", { count: "exact", head: true }),
-    supabaseAdmin().from("orders").select("customer_email", { count: "exact", head: true }), // Simplifié pour l'exemple
+    supabaseAdmin().from("orders").select("customer_email", { count: "exact", head: true }),
     supabaseAdmin().from("orders").select("*").order("created_at", { ascending: false }).limit(50),
   ]);
 
   const pendingOrders = orders?.filter(o => o.status === "pending").length || 0;
   const totalRevenue = orders?.reduce((t, o) => t + o.total_fcfa, 0) || 0;
   
-  // Calcul des ventes pour le graphique (par jour)
   const salesByDate = orders?.reduce((acc: any, order) => {
     const date = new Date(order.created_at).toLocaleDateString('fr-FR');
     acc[date] = (acc[date] || 0) + order.total_fcfa;
@@ -33,12 +31,12 @@ export default async function AdminHome() {
   const chartData = Object.keys(salesByDate || {}).map(date => ({
     date,
     total: salesByDate[date]
-  })).reverse().slice(-7); // Les 7 derniers jours
+  })).reverse().slice(-7);
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-10 font-sans">
       <div className="flex justify-between items-end">
-        <h1 className="section-title">Dashboard</h1>
+        <h1 className="font-display text-5xl text-choco">Dashboard</h1>
         <p className="text-sm text-choco/50">Vue d'ensemble de ta boutique</p>
       </div>
 
@@ -75,7 +73,7 @@ export default async function AdminHome() {
         <div className="bg-ivory p-6 border border-choco/10">
           <div className="flex justify-between items-center mb-6">
             <h2 className="font-display text-xl">Dernières commandes</h2>
-            <Link href="/admin/commandes" className="text-xs uppercase tracking-widest2 underline">Voir tout</Link>
+            <Link href="/admin/commandes" className="text-[10px] uppercase tracking-widest2 underline">Voir tout</Link>
           </div>
           <div className="space-y-4">
             {(orders || []).slice(0, 5).map((o) => (
