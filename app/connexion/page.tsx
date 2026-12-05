@@ -23,28 +23,32 @@ export default function Connexion() {
       setError("Email ou mot de passe incorrect.");
       setLoading(false);
     } else {
-      router.push("/compte");
+      if (email === "dakarsdreamers@gmail.com") {
+        router.push("/admin");
+      } else {
+        router.push("/compte");
+      }
       router.refresh();
     }
   }
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-cream px-6 pt-20">
-      <div className="bg-ivory p-8 md:p-12 border border-choco/10 w-full max-w-md shadow-xl">
+    <main className="min-h-screen flex items-center justify-center bg-cream px-6 pt-20 font-sans">
+      <div className="bg-cream p-8 md:p-12 border border-choco/10 w-full max-w-md shadow-sm">
         <h1 className="font-display text-3xl text-choco mb-2 text-center">Connexion</h1>
         <p className="text-sm text-choco/50 text-center mb-8">Heureux de te revoir.</p>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
             <label className="text-[11px] uppercase tracking-widest2 text-choco/70 block mb-2">Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full border border-choco/30 p-3 text-sm outline-none focus:border-choco transition" />
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full border border-choco/30 p-3 text-sm outline-none focus:border-choco bg-transparent text-choco" />
           </div>
           <div>
             <label className="text-[11px] uppercase tracking-widest2 text-choco/70 block mb-2">Mot de passe</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full border border-choco/30 p-3 text-sm outline-none focus:border-choco transition" />
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full border border-choco/30 p-3 text-sm outline-none focus:border-choco bg-transparent text-choco" />
           </div>
 
-          {error && <p className="text-red-600 text-sm text-center">{error}</p>}
+          {error && <p className="text-choco text-sm text-center font-medium">{error}</p>}
 
           <button disabled={loading} className="btn-primary w-full justify-center mt-4">
             {loading ? "Connexion..." : "Se connecter"}
