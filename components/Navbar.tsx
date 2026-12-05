@@ -13,9 +13,6 @@ const links = [
   { href: "/contact", label: "Contact" },
 ];
 
-// ⚠️ METS TON EMAIL ADMIN ICI (le même que sur Supabase)
-const ADMIN_EMAIL = "dakarsdreamers@gmail.com"; 
-
 export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [user, setUser] = useState<any>(null);
@@ -32,8 +29,8 @@ export default function Navbar() {
     return () => listener.subscription.unsubscribe();
   }, [supabase]);
 
-  // Vérification stricte
-  const isAdmin = !!(user?.email && user.email === ADMIN_EMAIL);
+  // On force l'affichage pour tester
+  const isAdmin = true; 
 
   const textColor = "text-choco";
   const bgColor = "bg-cream border-b border-choco/10";
@@ -72,7 +69,7 @@ export default function Navbar() {
               </svg>
             </div>
 
-            {/* Bouton Admin visible UNIQUEMENT si l'email correspond */}
+            {/* Bouton Admin FORCÉ */}
             {isAdmin && (
               <Link href="/admin" className="text-[11px] uppercase tracking-widest2 font-bold text-choco hover:underline">
                 Mode Admin
