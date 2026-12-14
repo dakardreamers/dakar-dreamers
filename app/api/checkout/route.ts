@@ -1,84 +1,88 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase";
-import { createWaveCheckout } from "@/lib/payments/wave";
-import { createOrangeCheckout } from "@/lib/payments/orange";
+import { parseCheckout } from "@/lib/validation";
+import { getCurrentUser } from "@/lib/auth";
+import {
+  placeOrder,
+  setPaymentRefs,
+  cancelAndRelease,
+  notifyCodOrder,
+  OrderError,
+} from "@/lib/orders";
+import { createWaveCheckout, waveEnabled } from "@/lib/payments/wave";
+import { createOrangeCheckout, orangeEnabled } from "@/lib/payments/orange";
+
+export const dynamic = "force-dynamic";
+
+const siteUrl = () =>
+  (process.env.NEXT_PUBLIC_SITE_URL || new URL(process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000").origin).replace(/\/$/, "");
 
 export async function POST(req: NextRequest) {
-  const body = await req.json();
-  const { customer, items, paymentMethod } = body;
-
-  if (!items?.length)
-    return NextResponse.json({ error: "Panier vide" }, { status: 400 });
-
-  const subtotal = items.reduce(
-    (t: number, i: any) => t + i.price_fcfa * i.qty,
-    0
-  );
-  const shipping = subtotal >= 50000 ? 0 : 2000;
-  const total = subtotal + shipping;
-  const reference = `DD-${Date.now().toString(36).toUpperCase()}`;
-
-  const { data: order, error } = await supabaseAdmin()
-    .from("orders")
-    .insert({
-      reference,
-      customer_name: customer.name,
-      customer_phone: customer.phone,
-      customer_email: customer.email,
-      address: customer.address,
-      city: customer.city,
-      items,
-      subtotal_fcfa: subtotal,
-      shipping_fcfa: shipping,
-      total_fcfa: total,
-      payment_method: paymentMethod,
-      payment_status: "pending",
-    })
-    .select()
-    .single();
-
-  if (error)
-    return NextResponse.json({ error: error.message }, { status: 500 });
-    // Mettre à jour le stock pour chaque article acheté
-  for (const item of items) {
-    const { data: prod } = await supabaseAdmin().from("products").select("stock").eq("id", item.id).single();
-    if (prod && prod.stock !== null) {
-      await supabaseAdmin().from("products").update({ stock: Math.max(0, prod.stock - item.qty) }).eq("id", item.id);
-    }
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Requête invalide." }, { status: 400 });
   }
-  
-  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
-  const successUrl = `${base}/checkout/confirmation?ref=${reference}`;
-  const errorUrl = `${base}/checkout?error=1`;
 
-  if (paymentMethod === "wave") {
+  const parsed = parseCheckout(body);
+  if (!parsed.ok) return NextResponse.json({ error: parsed.error }, { status: 400 });
+  const input = parsed.data;
+
+  // Un moyen de paiement non configuré n'est jamais "simulé" : on refuse.
+  if (input.paymentMethod === "wave" && !waveEnabled())
+    return NextResponse.json({ error: "Le paiement Wave n'est pas encore disponible." }, { status: 400 });
+  if (input.paymentMethod === "orange" && !orangeEnabled())
+    return NextResponse.json({ error: "Le paiement Orange Money n'est pas encore disponible." }, { status: 400 });
+  if (input.paymentMethod === "cod" && process.env.COD_ENABLED === "false")
+    return NextResponse.json({ error: "Le paiement à la livraison est désactivé." }, { status: 400 });
+
+  const user = await getCurrentUser(); // identité lue côté serveur, jamais envoyée par le navigateur
+
+  let order: any;
+  try {
+    order = await placeOrder(input, user?.id ?? null);
+  } catch (e) {
+    if (e instanceof OrderError) return NextResponse.json({ error: e.message, code: e.code }, { status: e.status });
+    console.error(e);
+    return NextResponse.json({ error: "Erreur serveur." }, { status: 500 });
+  }
+
+  const base = siteUrl();
+  const confirmUrl = `${base}/checkout/confirmation?ref=${order.reference}&t=${order.public_token}`;
+  const failUrl = `${base}/checkout/confirmation?ref=${order.reference}&t=${order.public_token}&cancelled=1`;
+
+  if (input.paymentMethod === "cod") {
+    await notifyCodOrder(order);
+    return NextResponse.json({ reference: order.reference, redirect: confirmUrl });
+  }
+
+  if (input.paymentMethod === "wave") {
     const r = await createWaveCheckout({
-      amount: total,
-      currency: "XOF",
-      successUrl,
-      errorUrl,
-      reference,
+      amount: order.total_fcfa,
+      successUrl: confirmUrl,
+      errorUrl: failUrl,
+      reference: order.reference,
     });
-    if (r.ok) return NextResponse.json({ order, redirect: r.checkoutUrl });
-    return NextResponse.json({
-      order,
-      notice: "Wave indisponible — paiement à la livraison",
-    });
+    if (!r.ok) {
+      await cancelAndRelease(order.id);
+      return NextResponse.json({ error: "Wave est indisponible pour le moment. Réessaie ou choisis un autre mode de paiement." }, { status: 502 });
+    }
+    await setPaymentRefs(order.id, { payment_ref: r.sessionId });
+    return NextResponse.json({ reference: order.reference, redirect: r.url });
   }
 
-  if (paymentMethod === "orange") {
-    const r = await createOrangeCheckout({
-      amount: total,
-      reference,
-      returnUrl: successUrl,
-      cancelUrl: errorUrl,
-    });
-    if (r.ok) return NextResponse.json({ order, redirect: r.checkoutUrl });
-    return NextResponse.json({
-      order,
-      notice: "Orange Money indisponible — paiement à la livraison",
-    });
+  // Orange Money
+  const r = await createOrangeCheckout({
+    amount: order.total_fcfa,
+    reference: order.reference,
+    returnUrl: confirmUrl,
+    cancelUrl: failUrl,
+    notifUrl: `${base}/api/webhooks/orange`,
+  });
+  if (!r.ok) {
+    await cancelAndRelease(order.id);
+    return NextResponse.json({ error: "Orange Money est indisponible pour le moment. Réessaie ou choisis un autre mode de paiement." }, { status: 502 });
   }
-
-  return NextResponse.json({ order, redirect: successUrl });
+  await setPaymentRefs(order.id, { payment_token: r.payToken, payment_notif_token: r.notifToken });
+  return NextResponse.json({ reference: order.reference, redirect: r.url });
 }

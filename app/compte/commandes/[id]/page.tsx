@@ -25,7 +25,7 @@ export default function CommandeClient({ params }: { params: Promise<{ id: strin
         .from("orders")
         .select("*")
         .eq("id", id)
-        .eq("customer_email", user.email) // Sécurité : le client ne voit que ses commandes
+        .eq("user_id", user.id) // + règle de sécurité Supabase : le client ne voit que ses commandes
         .single();
 
       if (error || !data) {

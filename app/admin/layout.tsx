@@ -1,6 +1,17 @@
 import Link from "next/link";
+import { requireAdminPage } from "@/lib/auth";
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+const nav = [
+  { href: "/admin", label: "Dashboard" },
+  { href: "/admin/produits", label: "Produits" },
+  { href: "/admin/commandes", label: "Commandes" },
+  { href: "/admin/clients", label: "Clients" },
+];
+
+export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  // Seconde barrière côté serveur (en plus de proxy.ts).
+  await requireAdminPage();
+
   return (
     <div className="min-h-screen bg-cream flex font-sans">
       {/* Sidebar */}
@@ -8,12 +19,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <Link href="/" className="font-display text-2xl tracking-[0.2em] text-cream">
           DAKAR DREAMERS
         </Link>
-        
+
         <nav className="flex flex-col gap-2 mt-8">
-          <Link href="/admin" className="px-4 py-3 text-[11px] uppercase tracking-widest2 hover:bg-cream/10 transition text-cream/80 hover:text-cream">Dashboard</Link>
-          <Link href="/admin/produits" className="px-4 py-3 text-[11px] uppercase tracking-widest2 hover:bg-cream/10 transition text-cream/80 hover:text-cream">Produits</Link>
-          <Link href="/admin/commandes" className="px-4 py-3 text-[11px] uppercase tracking-widest2 hover:bg-cream/10 transition text-cream/80 hover:text-cream">Commandes</Link>
-          <Link href="/admin/clients" className="px-4 py-3 text-[11px] uppercase tracking-widest2 hover:bg-cream/10 transition text-cream/80 hover:text-cream">Clients</Link>
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} className="px-4 py-3 text-[11px] uppercase tracking-widest2 hover:bg-cream/10 transition text-cream/80 hover:text-cream">
+              {n.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="mt-auto pt-8 border-t border-cream/20">
@@ -24,9 +36,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       </aside>
 
       {/* Contenu principal */}
-      <main className="ml-64 flex-1 p-10">
-        {children}
-      </main>
+      <main className="ml-64 flex-1 p-10">{children}</main>
     </div>
   );
 }

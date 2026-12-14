@@ -1,35 +1,38 @@
 "use client";
 import { useState } from "react";
-import { createClient } from "@/lib/supabase-browser";
 import { useRouter } from "next/navigation";
 
-export default function StatusSelector({ orderId, currentStatus }: { orderId: string, currentStatus: string }) {
+const statuses = [
+  { value: "pending", label: "En attente" },
+  { value: "confirmed", label: "Confirmée" },
+  { value: "shipped", label: "Expédiée" },
+  { value: "delivered", label: "Livrée" },
+  { value: "cancelled", label: "Annulée" },
+];
+
+export default function StatusSelector({ orderId, currentStatus }: { orderId: string; currentStatus: string }) {
   const [status, setStatus] = useState(currentStatus);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const router = useRouter();
-  const supabase = createClient();
-
-  const statuses = [
-    { value: "pending", label: "En attente" },
-    { value: "confirmed", label: "Confirmée" },
-    { value: "shipped", label: "Expédiée" },
-    { value: "delivered", label: "Livrée" },
-    { value: "cancelled", label: "Annulée" },
-  ];
 
   async function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
-    const newStatus = e.target.value;
-    setStatus(newStatus);
+    const next = e.target.value;
+    if (next === "cancelled" && !confirm("Annuler cette commande ? Le stock sera remis en vente et l'annulation est définitive.")) return;
+    const previous = status;
+    setStatus(next);
     setLoading(true);
+    setError("");
 
-    const { error } = await supabase
-      .from("orders")
-      .update({ status: newStatus })
-      .eq("id", orderId);
-
-    if (error) {
-      alert("Erreur : " + error.message);
-      setStatus(currentStatus);
+    const res = await fetch(`/api/admin/orders/${orderId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: next }),
+    });
+    if (!res.ok) {
+      const d = await res.json().catch(() => ({}));
+      setError(d.error || "Erreur lors de la mise à jour.");
+      setStatus(previous);
     } else {
       router.refresh();
     }
@@ -48,15 +51,18 @@ export default function StatusSelector({ orderId, currentStatus }: { orderId: st
   };
 
   return (
-    <select
-      value={status}
-      onChange={handleChange}
-      disabled={loading}
-      className={`w-full p-2 text-xs font-medium uppercase tracking-widest border appearance-none cursor-pointer outline-none transition ${getColor(status)}`}
-    >
-      {statuses.map((s) => (
-        <option key={s.value} value={s.value}>{s.label}</option>
-      ))}
-    </select>
+    <div>
+      <select
+        value={status}
+        onChange={handleChange}
+        disabled={loading || currentStatus === "cancelled"}
+        className={`w-full p-2 text-xs font-medium uppercase tracking-widest border appearance-none cursor-pointer outline-none transition ${getColor(status)}`}
+      >
+        {statuses.map((s) => (
+          <option key={s.value} value={s.value}>{s.label}</option>
+        ))}
+      </select>
+      {error && <p className="text-[11px] text-red-600 mt-1">{error}</p>}
+    </div>
   );
 }

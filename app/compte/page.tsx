@@ -27,7 +27,7 @@ export default function Compte() {
       const { data } = await supabase
         .from("orders")
         .select("*")
-        .eq("customer_email", user.email)
+        .eq("user_id", user.id)
         .order("created_at", { ascending: false });
       
       setOrders(data || []);

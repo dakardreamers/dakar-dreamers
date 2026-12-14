@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { fcfa } from "@/lib/format";
 import Link from "next/link";
 import SalesChart from "./SalesChart";
@@ -7,31 +7,41 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 export default async function AdminHome() {
+  const db = supabaseAdmin();
   const [
     { count: totalProducts },
-    { count: totalOrders },
-    { count: totalCustomers },
-    { data: orders },
+    { count: outOfStock },
+    { data: allOrders },
   ] = await Promise.all([
-    supabaseAdmin().from("products").select("*", { count: "exact", head: true }),
-    supabaseAdmin().from("orders").select("*", { count: "exact", head: true }),
-    supabaseAdmin().from("orders").select("customer_email", { count: "exact", head: true }),
-    supabaseAdmin().from("orders").select("*").order("created_at", { ascending: false }).limit(50),
+    db.from("products").select("*", { count: "exact", head: true }).eq("is_active", true),
+    db.from("products").select("*", { count: "exact", head: true }).eq("is_active", true).lte("stock", 0),
+    db.from("orders").select("id,reference,customer_name,customer_email,customer_phone,total_fcfa,status,payment_status,payment_method,created_at,items").order("created_at", { ascending: false }).limit(1000),
   ]);
 
-  const pendingOrders = orders?.filter(o => o.status === "pending").length || 0;
-  const totalRevenue = orders?.reduce((t, o) => t + o.total_fcfa, 0) || 0;
-  
-  const salesByDate = orders?.reduce((acc: any, order) => {
-    const date = new Date(order.created_at).toLocaleDateString('fr-FR');
+  const orders = allOrders ?? [];
+  // Chiffre d'affaires = commandes réellement encaissées (payées en ligne, ou à la livraison une fois livrées)
+  const isRevenue = (o: any) => o.status !== "cancelled" && o.payment_status === "paid";
+  const revenueOrders = orders.filter(isRevenue);
+  const totalRevenue = revenueOrders.reduce((t, o) => t + o.total_fcfa, 0);
+  const pendingOrders = orders.filter((o) => o.status === "pending").length;
+  const doneOrders = orders.filter((o) => o.status === "delivered").length;
+  const totalOrders = orders.length;
+  const totalCustomers = new Set(orders.map((o) => (o.customer_email || o.customer_phone || "").toLowerCase())).size;
+
+  const salesByDate = revenueOrders.reduce((acc: any, order) => {
+    const date = new Date(order.created_at).toLocaleDateString("fr-FR");
     acc[date] = (acc[date] || 0) + order.total_fcfa;
     return acc;
   }, {});
-  
-  const chartData = Object.keys(salesByDate || {}).map(date => ({
-    date,
-    total: salesByDate[date]
-  })).reverse().slice(-7);
+  const chartData = Object.keys(salesByDate).map((date) => ({ date, total: salesByDate[date] })).reverse().slice(-7);
+
+  const soldByProduct: Record<string, { name: string; qty: number }> = {};
+  revenueOrders.forEach((o) =>
+    (o.items || []).forEach((i: any) => {
+      soldByProduct[i.id] = { name: i.name, qty: (soldByProduct[i.id]?.qty || 0) + i.qty };
+    })
+  );
+  const bestSellers = Object.values(soldByProduct).sort((a, b) => b.qty - a.qty).slice(0, 5);
 
   return (
     <div className="space-y-10 font-sans">
@@ -42,28 +52,32 @@ export default async function AdminHome() {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <div className="bg-cream p-6 border border-choco/10">
-          <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Chiffre d'affaires</p>
-          <p className="text-2xl font-display text-choco">{fcfa(totalRevenue)}</p>
-        </div>
-        <div className="bg-cream p-6 border border-choco/10">
-          <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Commandes en attente</p>
-          <p className="text-2xl font-display text-orange-600">{pendingOrders}</p>
-        </div>
-        <div className="bg-cream p-6 border border-choco/10">
-          <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Produits en ligne</p>
-          <p className="text-2xl font-display text-choco">{totalProducts || 0}</p>
-        </div>
-        <div className="bg-cream p-6 border border-choco/10">
-          <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Total commandes</p>
-          <p className="text-2xl font-display text-choco">{totalOrders || 0}</p>
+        {[
+          { l: "Chiffre d'affaires encaissé", v: fcfa(totalRevenue) },
+          { l: "Commandes", v: totalOrders },
+          { l: "En attente", v: pendingOrders, c: "text-orange-600" },
+          { l: "Terminées (livrées)", v: doneOrders },
+          { l: "Clients", v: totalCustomers },
+          { l: "Produits en ligne", v: totalProducts || 0 },
+          { l: "Produits épuisés", v: outOfStock || 0, c: (outOfStock || 0) > 0 ? "text-red-600" : "" },
+        ].map((k) => (
+          <div key={k.l} className="bg-cream p-6 border border-choco/10">
+            <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">{k.l}</p>
+            <p className={`text-2xl font-display text-choco ${k.c || ""}`}>{k.v}</p>
+          </div>
+        ))}
+        <div className="bg-cream p-6 border border-choco/10 col-span-2 md:col-span-1">
+          <p className="text-[10px] uppercase tracking-widest2 text-choco/50 mb-2">Meilleures ventes</p>
+          {bestSellers.length === 0 ? <p className="text-sm text-choco/50">Aucune vente.</p> : bestSellers.map((b) => (
+            <p key={b.name} className="text-xs text-choco flex justify-between"><span className="truncate pr-2">{b.name}</span><span>×{b.qty}</span></p>
+          ))}
         </div>
       </div>
 
       <div className="grid md:grid-cols-2 gap-8">
         {/* Graphique */}
         <div className="bg-cream p-6 border border-choco/10">
-          <h2 className="font-display text-xl mb-6 text-choco">Ventes (7 derniers jours)</h2>
+          <h2 className="font-display text-xl mb-6 text-choco">Ventes encaissées (7 derniers jours)</h2>
           <div className="h-64">
             <SalesChart data={chartData} />
           </div>

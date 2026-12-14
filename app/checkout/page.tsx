@@ -2,13 +2,15 @@
 import { useState, useEffect } from "react";
 import { useCart } from "@/lib/cart-store";
 import { fcfa } from "@/lib/format";
+import { shippingFor } from "@/lib/shop";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase-browser";
 import Link from "next/link";
 
 export default function Checkout() {
-  const { items, total, clear } = useCart();
-  const [payment, setPayment] = useState<"wave" | "orange" | "cod">("cod");
+  const { items, total } = useCart();
+  const [payment, setPayment] = useState<"wave" | "orange" | "cod" | "">("");
+  const [available, setAvailable] = useState<{ wave: boolean; orange: boolean; cod: boolean } | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [user, setUser] = useState<any>(null);
@@ -24,8 +26,18 @@ export default function Checkout() {
   });
 
   const subtotal = total();
-  const shipping = subtotal >= 50000 ? 0 : 2000;
+  const shipping = shippingFor(subtotal);
   const grandTotal = subtotal + shipping;
+
+  useEffect(() => {
+    fetch("/api/payment-methods", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((m) => {
+        setAvailable(m);
+        setPayment((cur) => cur || (m.cod ? "cod" : m.wave ? "wave" : m.orange ? "orange" : ""));
+      })
+      .catch(() => setAvailable({ wave: false, orange: false, cod: false }));
+  }, []);
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
@@ -38,31 +50,33 @@ export default function Checkout() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    if (!payment) {
+      setError("Choisis un mode de paiement.");
+      return;
+    }
     setError("");
     setLoading(true);
 
     try {
+      // On n'envoie PAS les prix : le serveur relit les prix et le stock dans la base.
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           customer: form,
-          items,
+          items: items.map((i) => ({ id: i.id, size: i.size, color: i.color, qty: i.qty })),
           paymentMethod: payment,
-          discount: 0,
-          total: grandTotal,
+          expectedTotal: grandTotal,
         }),
       });
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Erreur lors de la commande");
 
-      clear();
-      if (data.redirect) window.location.href = data.redirect;
-      else router.push("/checkout/confirmation?ref=" + data.order.reference);
+      // Le panier n'est vidé que sur la page de confirmation, une fois la commande/le paiement confirmé.
+      window.location.href = data.redirect;
     } catch (err: any) {
       setError(err.message);
-    } finally {
       setLoading(false);
     }
   }
@@ -96,24 +110,34 @@ export default function Checkout() {
 
           <section>
             <h2 className="text-xs uppercase tracking-widest2 border-b border-choco/20 pb-2 mb-6 font-medium text-choco">2. Paiement</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              {[
-                { v: "wave", l: "Wave" },
-                { v: "orange", l: "Orange Money" },
-                { v: "cod", l: "À la livraison" },
-              ].map((opt) => (
-                <label key={opt.v} className={`flex items-center justify-center p-4 border cursor-pointer transition text-sm ${payment === opt.v ? "border-choco bg-choco text-cream" : "border-choco/20 text-choco hover:border-choco"}`}>
-                  <input type="radio" name="payment" checked={payment === opt.v} onChange={() => setPayment(opt.v as any)} className="hidden" />
-                  {opt.l}
-                </label>
-              ))}
-            </div>
+            {available === null ? (
+              <p className="text-sm text-choco/60">Chargement…</p>
+            ) : !available.wave && !available.orange && !available.cod ? (
+              <p className="text-sm text-choco/70 border border-choco/20 p-4">
+                Aucun mode de paiement n'est disponible pour le moment. Écris-nous sur WhatsApp pour commander.
+              </p>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                {[
+                  { v: "wave", l: "Wave" },
+                  { v: "orange", l: "Orange Money" },
+                  { v: "cod", l: "À la livraison" },
+                ]
+                  .filter((opt) => available[opt.v as "wave" | "orange" | "cod"])
+                  .map((opt) => (
+                    <label key={opt.v} className={`flex items-center justify-center p-4 border cursor-pointer transition text-sm ${payment === opt.v ? "border-choco bg-choco text-cream" : "border-choco/20 text-choco hover:border-choco"}`}>
+                      <input type="radio" name="payment" checked={payment === opt.v} onChange={() => setPayment(opt.v as any)} className="hidden" />
+                      {opt.l}
+                    </label>
+                  ))}
+              </div>
+            )}
           </section>
 
           {error && <div className="bg-choco/5 text-choco p-4 text-sm border border-choco/20">{error}</div>}
 
-          <button disabled={loading} className="btn-primary w-full justify-center py-5">
-            {loading ? "Traitement..." : `Payer ${fcfa(grandTotal)}`}
+          <button disabled={loading || !payment} className="btn-primary w-full justify-center py-5">
+            {loading ? "Traitement..." : payment === "cod" ? `Commander · ${fcfa(grandTotal)}` : `Payer ${fcfa(grandTotal)}`}
           </button>
         </form>
 

@@ -23,11 +23,9 @@ export default function Connexion() {
       setError("Email ou mot de passe incorrect.");
       setLoading(false);
     } else {
-      if (email === "dakarsdreamers@gmail.com") {
-        router.push("/admin");
-      } else {
-        router.push("/compte");
-      }
+      // Le serveur décide si ce compte est admin.
+      const me = await fetch("/api/me", { cache: "no-store" }).then((r) => r.json()).catch(() => null);
+      router.push(me?.role === "ADMIN" ? "/admin" : "/compte");
       router.refresh();
     }
   }
